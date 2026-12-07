@@ -1,0 +1,9 @@
+// Build-time configuration for the app target.
+// Values reach the running app through Config/Info.plist.
+
+// Empty means demo mode (one sample country). The environment file overrides it.
+REST_COUNTRIES_API_KEY = rc_live_10c00f6f8ea74b5295924460f3bfe845
+
+// Local environment file at the repository root: not committed, optional.
+// Its template is .env.example. See README, "API key".
+#include? "../.env"

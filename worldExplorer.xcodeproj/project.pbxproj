@@ -17,6 +17,9 @@
 		2DA1030730C7B4A1005903C1 /* DITestSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020730C7B4A1005903C1 /* DITestSupport */; };
 		2DA1030830C7B4A1005903C1 /* NetworkingMocks in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020830C7B4A1005903C1 /* NetworkingMocks */; };
 		2DA1030930C7B4A1005903C1 /* StyleGuide in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020930C7B4A1005903C1 /* StyleGuide */; };
+		2DA1030A30C7B4A1005903C1 /* CountriesDI in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020A30C7B4A1005903C1 /* CountriesDI */; };
+		2DA1030B30C7B4A1005903C1 /* CountriesDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020B30C7B4A1005903C1 /* CountriesDomain */; };
+		2DA1030C30C7B4A1005903C1 /* CountriesUI in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020C30C7B4A1005903C1 /* CountriesUI */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -40,6 +43,8 @@
 		2D891CEF30C6B6F2005903C1 /* worldExplorer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = worldExplorer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D891D0130C6B6F3005903C1 /* worldExplorerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = worldExplorerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D891D0B30C6B6F3005903C1 /* worldExplorerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = worldExplorerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		2DA1040130C7B4A1005903C1 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
+		2DA1040230C7B4A1005903C1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -72,6 +77,9 @@
 				2DA1030530C7B4A1005903C1 /* Networking in Frameworks */,
 				2DA1030630C7B4A1005903C1 /* RemoteImage in Frameworks */,
 				2DA1030930C7B4A1005903C1 /* StyleGuide in Frameworks */,
+				2DA1030A30C7B4A1005903C1 /* CountriesDI in Frameworks */,
+				2DA1030B30C7B4A1005903C1 /* CountriesDomain in Frameworks */,
+				2DA1030C30C7B4A1005903C1 /* CountriesUI in Frameworks */,
 			);
 		};
 		2D891CFE30C6B6F3005903C1 /* Frameworks */ = {
@@ -92,11 +100,21 @@
 		2D891CE630C6B6F2005903C1 = {
 			isa = PBXGroup;
 			children = (
+				2DA1040330C7B4A1005903C1 /* Config */,
 				2D891CF130C6B6F2005903C1 /* worldExplorer */,
 				2D891D0430C6B6F3005903C1 /* worldExplorerTests */,
 				2D891D0E30C6B6F3005903C1 /* worldExplorerUITests */,
 				2D891CF030C6B6F2005903C1 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		2DA1040330C7B4A1005903C1 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				2DA1040130C7B4A1005903C1 /* App.xcconfig */,
+				2DA1040230C7B4A1005903C1 /* Info.plist */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 		2D891CF030C6B6F2005903C1 /* Products */ = {
@@ -135,6 +153,9 @@
 				2DA1020530C7B4A1005903C1 /* Networking */,
 				2DA1020630C7B4A1005903C1 /* RemoteImage */,
 				2DA1020930C7B4A1005903C1 /* StyleGuide */,
+				2DA1020A30C7B4A1005903C1 /* CountriesDI */,
+				2DA1020B30C7B4A1005903C1 /* CountriesDomain */,
+				2DA1020C30C7B4A1005903C1 /* CountriesUI */,
 			);
 			productName = worldExplorer;
 			productReference = 2D891CEF30C6B6F2005903C1 /* worldExplorer.app */;
@@ -227,6 +248,7 @@
 				2DA1010530C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/Networking" */,
 				2DA1010630C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/RemoteImage" */,
 				2DA1010730C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/StyleGuide" */,
+				2DA1010A30C7B4A1005903C1 /* XCLocalSwiftPackageReference "Modules/Countries" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 2D891CF030C6B6F2005903C1 /* Products */;
@@ -343,7 +365,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -401,7 +423,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -413,6 +435,7 @@
 		};
 		2D891D1430C6B6F3005903C1 /* Debug configuration for PBXNativeTarget "worldExplorer" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2DA1040130C7B4A1005903C1 /* App.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -421,12 +444,12 @@
 				DEVELOPMENT_TEAM = UVPP8S6DG3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -436,16 +459,16 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
 		2D891D1530C6B6F3005903C1 /* Release configuration for PBXNativeTarget "worldExplorer" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2DA1040130C7B4A1005903C1 /* App.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -454,12 +477,12 @@
 				DEVELOPMENT_TEAM = UVPP8S6DG3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -469,10 +492,9 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -485,7 +507,6 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = UVPP8S6DG3;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ba.codable.worldExplorerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -493,7 +514,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/worldExplorer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/worldExplorer";
 			};
@@ -507,7 +528,6 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = UVPP8S6DG3;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ba.codable.worldExplorerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -515,7 +535,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/worldExplorer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/worldExplorer";
 			};
@@ -528,7 +548,6 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = UVPP8S6DG3;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ba.codable.worldExplorerUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -536,7 +555,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = worldExplorer;
 			};
@@ -549,7 +568,6 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = UVPP8S6DG3;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ba.codable.worldExplorerUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -557,7 +575,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = worldExplorer;
 			};
@@ -629,6 +647,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/RemoteImage;
 		};
+		2DA1010A30C7B4A1005903C1 /* XCLocalSwiftPackageReference "Modules/Countries" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Modules/Countries;
+		};
 		2DA1010730C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/StyleGuide" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/StyleGuide;
@@ -671,6 +693,18 @@
 		2DA1020830C7B4A1005903C1 /* NetworkingMocks */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = NetworkingMocks;
+		};
+		2DA1020A30C7B4A1005903C1 /* CountriesDI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CountriesDI;
+		};
+		2DA1020B30C7B4A1005903C1 /* CountriesDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CountriesDomain;
+		};
+		2DA1020C30C7B4A1005903C1 /* CountriesUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CountriesUI;
 		};
 		2DA1020930C7B4A1005903C1 /* StyleGuide */ = {
 			isa = XCSwiftPackageProductDependency;
