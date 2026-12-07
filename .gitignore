@@ -65,3 +65,7 @@ fastlane/test_output
 
 # Local environment (API key). The committed template is .env.example.
 .env
+
+# Xcode workspace data created inside local packages, and build output
+.swiftpm/
+DerivedData/
