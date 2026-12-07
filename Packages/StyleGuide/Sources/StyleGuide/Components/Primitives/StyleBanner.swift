@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The appearance of a `Banner`: the colours of its card, its text and its
+/// The appearance of a `StyleBanner`: the colours of its card, its text and its
 /// badge.
-public enum BannerType: CaseIterable, Hashable, Sendable {
+public enum StyleBannerType: CaseIterable, Hashable, Sendable {
     /// Something is wrong but the app still works, such as showing saved data
     /// while offline.
     case warning
@@ -41,7 +41,7 @@ public enum BannerType: CaseIterable, Hashable, Sendable {
     }
 
     /// The appearance of the badge that holds the icon.
-    public var badge: IconBadgeType {
+    public var badge: StyleIconBadgeType {
         switch self {
         case .warning: .warning
         case .info: .accent
@@ -53,28 +53,28 @@ public enum BannerType: CaseIterable, Hashable, Sendable {
 /// an icon badge, a title and a message.
 ///
 /// ```swift
-/// Banner(type: .warning, icon: .offline, title: .offlineTitle, message: .offlineMessage(savedAt))
-/// Banner(type: .info, icon: .info, title: .backOnlineTitle, message: .backOnlineMessage)
+/// StyleBanner(type: .warning, icon: .offline, title: .offlineTitle, message: .offlineMessage(savedAt))
+/// StyleBanner(type: .info, icon: .info, title: .backOnlineTitle, message: .backOnlineMessage)
 /// ```
 ///
 /// The type sets the colours; it does not choose the icon, so a warning can be
 /// about anything. The two types also differ by their icon and their words,
 /// never by colour alone. The banner fills the width it is given and is read by
 /// VoiceOver as one element: the title, then the message.
-public struct Banner: View {
-    private let type: BannerType
+public struct StyleBanner: View {
+    private let type: StyleBannerType
     private let icon: Icon
     private let title: StyleText
     private let message: StyleText
 
     /// A banner whose text is data, shown exactly as given.
-    public init(type: BannerType, icon: Icon, title: String, message: String) {
+    public init(type: StyleBannerType, icon: Icon, title: String, message: String) {
         self.init(type: type, icon: icon, title: .verbatim(title), message: .verbatim(message))
     }
 
     /// A banner whose text is entries of a String Catalog.
     public init(
-        type: BannerType,
+        type: StyleBannerType,
         icon: Icon,
         title: LocalizedStringResource,
         message: LocalizedStringResource
@@ -82,7 +82,7 @@ public struct Banner: View {
         self.init(type: type, icon: icon, title: .localized(title), message: .localized(message))
     }
 
-    private init(type: BannerType, icon: Icon, title: StyleText, message: StyleText) {
+    private init(type: StyleBannerType, icon: Icon, title: StyleText, message: StyleText) {
         self.type = type
         self.icon = icon
         self.title = title
@@ -92,7 +92,7 @@ public struct Banner: View {
     public var body: some View {
         let shape = CornerRadius.radius16.shape
         HStack(alignment: .top, spacing: Spacing.spacing12) {
-            IconBadge(icon: icon, size: .small, type: type.badge)
+            StyleIconBadge(icon: icon, size: .small, type: type.badge)
             VStack(alignment: .leading, spacing: Spacing.spacing2) {
                 StyleLabel(title, typography: .bodyEmphasized, color: type.title)
                 StyleLabel(message, typography: .bodySmall, color: type.message)
@@ -111,16 +111,16 @@ public struct Banner: View {
 
 #if DEBUG
     /// Both types, with the text of the design.
-    struct BannerPreview: View {
+    struct StyleBannerPreview: View {
         var body: some View {
             VStack(spacing: Spacing.spacing12) {
-                Banner(
+                StyleBanner(
                     type: .warning,
                     icon: .offline,
                     title: "You’re offline",
                     message: "Showing countries saved today at 09:41. They refresh on their own when you reconnect."
                 )
-                Banner(
+                StyleBanner(
                     type: .info,
                     icon: .info,
                     title: "Back online",
@@ -130,12 +130,12 @@ public struct Banner: View {
         }
     }
 
-    #Preview("Banner") {
-        TokenPreviewPage(title: "Banner") { BannerPreview() }
+    #Preview("StyleBanner") {
+        TokenPreviewPage(title: "StyleBanner") { StyleBannerPreview() }
     }
 
-    #Preview("Banner — dark, largest text size") {
-        TokenPreviewPage(title: "Banner") { BannerPreview() }
+    #Preview("StyleBanner — dark, largest text size") {
+        TokenPreviewPage(title: "StyleBanner") { StyleBannerPreview() }
             .preferredColorScheme(.dark)
             .dynamicTypeSize(.accessibility5)
     }

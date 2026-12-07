@@ -4,12 +4,12 @@ import SwiftUI
 /// as one of a country's languages. It is not a control.
 ///
 /// ```swift
-/// ForEach(country.languages, id: \.self) { Tag($0) }
+/// ForEach(country.languages, id: \.self) { StyleTag($0) }
 /// ```
 ///
 /// A tag sits on a card. It is as wide as its text; arranging several tags in
 /// rows that wrap is the work of the view that holds them.
-public struct Tag: View {
+public struct StyleTag: View {
     private let text: StyleText
 
     /// A tag whose text is data, shown exactly as given.
@@ -34,23 +34,23 @@ public struct Tag: View {
 
 #if DEBUG
     /// A few tags on a card.
-    struct TagPreview: View {
+    struct StyleTagPreview: View {
         var body: some View {
             TokenPreviewCard {
-                Tag("French")
-                Tag("Swiss German")
-                Tag("Italian")
-                Tag("Romansh")
+                StyleTag("French")
+                StyleTag("Swiss German")
+                StyleTag("Italian")
+                StyleTag("Romansh")
             }
         }
     }
 
-    #Preview("Tag") {
-        TokenPreviewPage(title: "Tag") { TagPreview() }
+    #Preview("StyleTag") {
+        TokenPreviewPage(title: "StyleTag") { StyleTagPreview() }
     }
 
-    #Preview("Tag — dark, largest text size") {
-        TokenPreviewPage(title: "Tag") { TagPreview() }
+    #Preview("StyleTag — dark, largest text size") {
+        TokenPreviewPage(title: "StyleTag") { StyleTagPreview() }
             .preferredColorScheme(.dark)
             .dynamicTypeSize(.accessibility5)
     }

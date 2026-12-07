@@ -3,13 +3,13 @@ import SwiftUI
 /// The title above a group of rows or tiles, set in capitals.
 ///
 /// ```swift
-/// SectionHeader(.detailBorders(count: country.borders.count))   // "BORDERING COUNTRIES · 9"
+/// StyleSectionHeader(.detailBorders(count: country.borders.count))   // "BORDERING COUNTRIES · 9"
 /// ```
 ///
 /// The capitals are only how the title is drawn: VoiceOver reads the title as
 /// it was written, and announces it as a heading, so the rotor can jump from
 /// one group to the next.
-public struct SectionHeader: View {
+public struct StyleSectionHeader: View {
     private let title: StyleText
 
     /// A header whose title is data, shown as given (in capitals).
@@ -33,23 +33,23 @@ public struct SectionHeader: View {
 
 #if DEBUG
     /// The headers of the design.
-    struct SectionHeaderPreview: View {
+    struct StyleSectionHeaderPreview: View {
         var body: some View {
             VStack(alignment: .leading, spacing: Spacing.spacing16) {
-                SectionHeader("A")
-                SectionHeader("Bordering countries · 9")
-                SectionHeader("4 saved · available offline")
+                StyleSectionHeader("A")
+                StyleSectionHeader("Bordering countries · 9")
+                StyleSectionHeader("4 saved · available offline")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    #Preview("SectionHeader") {
-        TokenPreviewPage(title: "SectionHeader") { SectionHeaderPreview() }
+    #Preview("StyleSectionHeader") {
+        TokenPreviewPage(title: "StyleSectionHeader") { StyleSectionHeaderPreview() }
     }
 
-    #Preview("SectionHeader — largest text size") {
-        TokenPreviewPage(title: "SectionHeader") { SectionHeaderPreview() }
+    #Preview("StyleSectionHeader — largest text size") {
+        TokenPreviewPage(title: "StyleSectionHeader") { StyleSectionHeaderPreview() }
             .dynamicTypeSize(.accessibility5)
     }
 #endif

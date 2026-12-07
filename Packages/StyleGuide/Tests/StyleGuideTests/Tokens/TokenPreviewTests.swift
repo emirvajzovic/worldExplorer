@@ -12,7 +12,8 @@
     struct TokenPreviewTests {
         enum Group: String, CaseIterable, Sendable {
             case spacing, cornerRadius, typography, palette, icon, styleLabel
-            case styleActionButton, filterChip, tag, styleCircularButton, iconBadge, sectionHeader, banner
+            case styleActionButton, styleFilterChip, styleTag, styleCircularButton, styleIconBadge
+            case styleSectionHeader, styleBanner
             case glass
 
             @MainActor var view: AnyView {
@@ -24,12 +25,12 @@
                 case .icon: AnyView(IconPreview())
                 case .styleLabel: AnyView(StyleLabelPreview())
                 case .styleActionButton: AnyView(StyleActionButtonPreview())
-                case .filterChip: AnyView(FilterChipPreview())
-                case .tag: AnyView(TagPreview())
+                case .styleFilterChip: AnyView(StyleFilterChipPreview())
+                case .styleTag: AnyView(StyleTagPreview())
                 case .styleCircularButton: AnyView(StyleCircularButtonPreview())
-                case .iconBadge: AnyView(IconBadgePreview())
-                case .sectionHeader: AnyView(SectionHeaderPreview())
-                case .banner: AnyView(BannerPreview())
+                case .styleIconBadge: AnyView(StyleIconBadgePreview())
+                case .styleSectionHeader: AnyView(StyleSectionHeaderPreview())
+                case .styleBanner: AnyView(StyleBannerPreview())
                 case .glass: AnyView(GlassPreview())
                 }
             }

@@ -3,8 +3,8 @@ import SwiftUI
 /// A capsule that turns one filter of a list on or off.
 ///
 /// ```swift
-/// FilterChip(.filterAll, isSelected: filter == .all) { filter = .all }
-/// FilterChip(.filterFavorites, icon: .starFilled, isSelected: filter == .favorites) {
+/// StyleFilterChip(.filterAll, isSelected: filter == .all) { filter = .all }
+/// StyleFilterChip(.filterFavorites, icon: .starFilled, isSelected: filter == .favorites) {
 ///     filter = .favorites
 /// }
 /// ```
@@ -12,7 +12,7 @@ import SwiftUI
 /// A selected chip is filled with the accent colour; an unselected one is a
 /// card with an outline. The chip tells assistive technologies that it is
 /// selected, so the two states do not differ by colour alone for them.
-public struct FilterChip: View {
+public struct StyleFilterChip: View {
     private let title: StyleText
     private let icon: Icon?
     private let isSelected: Bool
@@ -74,26 +74,26 @@ public struct FilterChip: View {
 
 #if DEBUG
     /// Selected and unselected chips, with and without an icon.
-    struct FilterChipPreview: View {
+    struct StyleFilterChipPreview: View {
         @State private var showsFavorites = false
 
         var body: some View {
             TokenPreviewCard {
-                FilterChip("All countries", isSelected: !showsFavorites) { showsFavorites = false }
-                FilterChip("Favorites", icon: .starFilled, isSelected: showsFavorites) {
+                StyleFilterChip("All countries", isSelected: !showsFavorites) { showsFavorites = false }
+                StyleFilterChip("Favorites", icon: .starFilled, isSelected: showsFavorites) {
                     showsFavorites = true
                 }
-                FilterChip("Favorites", icon: .starFilled, isSelected: true) {}
+                StyleFilterChip("Favorites", icon: .starFilled, isSelected: true) {}
             }
         }
     }
 
-    #Preview("FilterChip") {
-        TokenPreviewPage(title: "FilterChip") { FilterChipPreview() }
+    #Preview("StyleFilterChip") {
+        TokenPreviewPage(title: "StyleFilterChip") { StyleFilterChipPreview() }
     }
 
-    #Preview("FilterChip — largest text size") {
-        TokenPreviewPage(title: "FilterChip") { FilterChipPreview() }
+    #Preview("StyleFilterChip — largest text size") {
+        TokenPreviewPage(title: "StyleFilterChip") { StyleFilterChipPreview() }
             .dynamicTypeSize(.accessibility5)
     }
 #endif

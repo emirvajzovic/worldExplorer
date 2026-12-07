@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The appearance of an `IconBadge`: the colours of its circle and of what is
+/// The appearance of an `StyleIconBadge`: the colours of its circle and of what is
 /// drawn on it.
-public enum IconBadgeType: CaseIterable, Hashable, Sendable {
+public enum StyleIconBadgeType: CaseIterable, Hashable, Sendable {
     /// The usual badge, in the soft accent colour.
     case accent
     /// A badge that marks a problem, such as being offline.
@@ -34,8 +34,8 @@ public enum IconBadgeType: CaseIterable, Hashable, Sendable {
     }
 }
 
-/// The sizes of an `IconBadge`.
-public enum IconBadgeSize: CaseIterable, Hashable, Sendable {
+/// The sizes of an `StyleIconBadge`.
+public enum StyleIconBadgeSize: CaseIterable, Hashable, Sendable {
     case small, medium, large
 
     /// The diameter of the circle, in points.
@@ -61,8 +61,8 @@ public enum IconBadgeSize: CaseIterable, Hashable, Sendable {
 /// symbol, on it. It is not a control.
 ///
 /// ```swift
-/// IconBadge(icon: .offline, size: .medium, type: .warning)
-/// IconBadge(text: currency.symbol)              // "€", "Fr."
+/// StyleIconBadge(icon: .offline, size: .medium, type: .warning)
+/// StyleIconBadge(text: currency.symbol)              // "€", "Fr."
 /// ```
 ///
 /// An icon badge is decoration unless it is given an accessibility label; give
@@ -72,22 +72,22 @@ public enum IconBadgeSize: CaseIterable, Hashable, Sendable {
 /// The circle keeps its diameter at every text size. Its content follows
 /// Dynamic Type up to `xxxLarge`, where it still fits the circle, and text too
 /// long for the circle is scaled down instead of being cut off.
-public struct IconBadge: View {
+public struct StyleIconBadge: View {
     private enum Content {
         case icon(Icon)
         case text(String)
     }
 
     private let content: Content
-    private let size: IconBadgeSize
-    private let type: IconBadgeType
+    private let size: StyleIconBadgeSize
+    private let type: StyleIconBadgeType
     private let label: LocalizedStringResource?
 
     /// A badge that shows an icon.
     public init(
         icon: Icon,
-        size: IconBadgeSize = .small,
-        type: IconBadgeType = .accent,
+        size: StyleIconBadgeSize = .small,
+        type: StyleIconBadgeType = .accent,
         accessibilityLabel: LocalizedStringResource? = nil
     ) {
         content = .icon(icon)
@@ -100,8 +100,8 @@ public struct IconBadge: View {
     /// exactly as given.
     public init(
         text: String,
-        size: IconBadgeSize = .small,
-        type: IconBadgeType = .accent,
+        size: StyleIconBadgeSize = .small,
+        type: StyleIconBadgeType = .accent,
         accessibilityLabel: LocalizedStringResource? = nil
     ) {
         content = .text(text)
@@ -155,13 +155,13 @@ public struct IconBadge: View {
 
 #if DEBUG
     /// Every size in both types, and text badges.
-    struct IconBadgePreview: View {
+    struct StyleIconBadgePreview: View {
         var body: some View {
             TokenPreviewCard {
-                ForEach(IconBadgeSize.allCases, id: \.self) { size in
+                ForEach(StyleIconBadgeSize.allCases, id: \.self) { size in
                     HStack(spacing: Spacing.spacing12) {
-                        IconBadge(icon: .globe, size: size)
-                        IconBadge(icon: .offline, size: size, type: .warning)
+                        StyleIconBadge(icon: .globe, size: size)
+                        StyleIconBadge(icon: .offline, size: size, type: .warning)
                     }
                     TokenPreviewCaption(
                         name: String(describing: size),
@@ -169,21 +169,21 @@ public struct IconBadge: View {
                     )
                 }
                 HStack(spacing: Spacing.spacing12) {
-                    IconBadge(text: "€")
-                    IconBadge(text: "Fr.")
-                    IconBadge(text: "Bs.S.")
-                    IconBadge(text: "!", type: .warning)
+                    StyleIconBadge(text: "€")
+                    StyleIconBadge(text: "Fr.")
+                    StyleIconBadge(text: "Bs.S.")
+                    StyleIconBadge(text: "!", type: .warning)
                 }
             }
         }
     }
 
-    #Preview("IconBadge") {
-        TokenPreviewPage(title: "IconBadge") { IconBadgePreview() }
+    #Preview("StyleIconBadge") {
+        TokenPreviewPage(title: "StyleIconBadge") { StyleIconBadgePreview() }
     }
 
-    #Preview("IconBadge — dark, largest text size") {
-        TokenPreviewPage(title: "IconBadge") { IconBadgePreview() }
+    #Preview("StyleIconBadge — dark, largest text size") {
+        TokenPreviewPage(title: "StyleIconBadge") { StyleIconBadgePreview() }
             .preferredColorScheme(.dark)
             .dynamicTypeSize(.accessibility5)
     }

@@ -4,14 +4,14 @@ import Testing
 
 @MainActor
 @Suite
-struct BannerTests {
+struct StyleBannerTests {
     struct TypeRow: Sendable {
-        let type: BannerType
+        let type: StyleBannerType
         let background: Palette
         let border: Palette
         let title: Palette
         let message: Palette
-        let badge: IconBadgeType
+        let badge: StyleIconBadgeType
     }
 
     nonisolated static let types = [
@@ -25,15 +25,15 @@ struct BannerTests {
         ),
     ]
 
-    static func banner(_ type: BannerType, message: String = "Countries refreshed a moment ago.") -> Banner {
-        Banner(type: type, icon: .offline, title: "You’re offline", message: message)
+    static func banner(_ type: StyleBannerType, message: String = "Countries refreshed a moment ago.") -> StyleBanner {
+        StyleBanner(type: type, icon: .offline, title: "You’re offline", message: message)
     }
 
     // MARK: - Types
 
     @Test
     func typesAreTheDesigns() {
-        #expect(BannerType.allCases == [.warning, .info])
+        #expect(StyleBannerType.allCases == [.warning, .info])
     }
 
     @Test(arguments: types)
@@ -47,16 +47,16 @@ struct BannerTests {
 
     // MARK: - Layout
 
-    @Test(arguments: BannerType.allCases)
-    func bannerFillsTheWidth(type: BannerType) {
+    @Test(arguments: StyleBannerType.allCases)
+    func bannerFillsTheWidth(type: StyleBannerType) {
         #expect(ViewProbe.size(Self.banner(type)).width == ViewProbe.width)
     }
 
     /// Padding above and below a small badge is the least a banner can be.
     @Test
     func bannerIsAtLeastItsBadgeInsideTheDesignPadding() {
-        let short = Banner(type: .info, icon: .info, title: "A", message: "B")
-        #expect(ViewProbe.size(short).height >= IconBadgeSize.small.diameter + 2 * Spacing.spacing14)
+        let short = StyleBanner(type: .info, icon: .info, title: "A", message: "B")
+        #expect(ViewProbe.size(short).height >= StyleIconBadgeSize.small.diameter + 2 * Spacing.spacing14)
     }
 
     @Test
@@ -80,12 +80,12 @@ struct BannerTests {
 
     @Test
     func localizedTextShowsItsText() {
-        let localized = Banner(
+        let localized = StyleBanner(
             type: .info, icon: .info,
-            title: LocalizedStringResource("bannerTests.title", defaultValue: "Back online"),
-            message: LocalizedStringResource("bannerTests.message", defaultValue: "Countries refreshed.")
+            title: LocalizedStringResource("styleBannerTests.title", defaultValue: "Back online"),
+            message: LocalizedStringResource("styleBannerTests.message", defaultValue: "Countries refreshed.")
         )
-        let verbatim = Banner(
+        let verbatim = StyleBanner(
             type: .info, icon: .info, title: "Back online", message: "Countries refreshed."
         )
         #expect(ViewProbe.size(localized) == ViewProbe.size(verbatim))

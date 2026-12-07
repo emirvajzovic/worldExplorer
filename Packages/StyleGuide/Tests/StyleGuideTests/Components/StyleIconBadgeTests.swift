@@ -4,16 +4,16 @@ import Testing
 
 @MainActor
 @Suite
-struct IconBadgeTests {
+struct StyleIconBadgeTests {
     struct TypeRow: Sendable {
-        let type: IconBadgeType
+        let type: StyleIconBadgeType
         let fill: Palette
         let icon: Palette
         let text: Palette
     }
 
     struct SizeRow: Sendable {
-        let size: IconBadgeSize
+        let size: StyleIconBadgeSize
         let diameter: CGFloat
         let content: Typography
     }
@@ -33,8 +33,8 @@ struct IconBadgeTests {
 
     @Test
     func typesAndSizesAreTheDesigns() {
-        #expect(IconBadgeType.allCases == [.accent, .warning])
-        #expect(IconBadgeSize.allCases == [.small, .medium, .large])
+        #expect(StyleIconBadgeType.allCases == [.accent, .warning])
+        #expect(StyleIconBadgeSize.allCases == [.small, .medium, .large])
     }
 
     @Test(arguments: types)
@@ -55,13 +55,13 @@ struct IconBadgeTests {
     @Test(arguments: sizes, [DynamicTypeSize.large, .accessibility5])
     func badgeIsACircleOfItsDiameterAtEveryTextSize(row: SizeRow, textSize: DynamicTypeSize) {
         let expected = CGSize(width: row.diameter, height: row.diameter)
-        #expect(ViewProbe.size(IconBadge(icon: .globe, size: row.size), textSize: textSize) == expected)
-        #expect(ViewProbe.size(IconBadge(text: "Fr.", size: row.size), textSize: textSize) == expected)
+        #expect(ViewProbe.size(StyleIconBadge(icon: .globe, size: row.size), textSize: textSize) == expected)
+        #expect(ViewProbe.size(StyleIconBadge(text: "Fr.", size: row.size), textSize: textSize) == expected)
     }
 
     @Test
     func smallAccentIsTheDefault() throws {
-        let badge = IconBadge(icon: .globe)
+        let badge = StyleIconBadge(icon: .globe)
         #expect(ViewProbe.size(badge) == CGSize(width: 44, height: 44))
         let bitmap = try ViewProbe.bitmap(of: badge)
         #expect(bitmap.has(ViewProbe.components(of: .accentSoft), x: 4, y: bitmap.midY))
@@ -71,7 +71,7 @@ struct IconBadgeTests {
     /// letters — eight upright strokes, counted above the crossbars — are drawn.
     @Test
     func longTextIsScaledDownInsteadOfBeingCutOff() throws {
-        let bitmap = try ViewProbe.bitmap(of: IconBadge(text: "HHHH", size: .small))
+        let bitmap = try ViewProbe.bitmap(of: StyleIconBadge(text: "HHHH", size: .small))
         let fill = ViewProbe.components(of: .accentSoft)
         let strokes = bitmap.strokes(of: ViewProbe.components(of: .accentOnSoft), on: fill, y: bitmap.midY - 2)
         #expect(strokes == 8)
@@ -83,7 +83,7 @@ struct IconBadgeTests {
 
     @Test(arguments: types)
     func iconBadgeIsACircleInItsTypesColors(row: TypeRow) throws {
-        let bitmap = try ViewProbe.bitmap(of: IconBadge(icon: .starFilled, size: .large, type: row.type))
+        let bitmap = try ViewProbe.bitmap(of: StyleIconBadge(icon: .starFilled, size: .large, type: row.type))
         let fill = ViewProbe.components(of: row.fill)
         #expect(bitmap.has(fill, x: 4, y: bitmap.midY))
         #expect(bitmap.contains(ViewProbe.components(of: row.icon, over: fill)))
@@ -94,22 +94,22 @@ struct IconBadgeTests {
     @Test
     func badgeDrawsTheIconItIsGiven() throws {
         let ink = ViewProbe.components(of: .accent, over: ViewProbe.components(of: .accentSoft))
-        let outline = try ViewProbe.bitmap(of: IconBadge(icon: .star, size: .large))
-        let filled = try ViewProbe.bitmap(of: IconBadge(icon: .starFilled, size: .large))
+        let outline = try ViewProbe.bitmap(of: StyleIconBadge(icon: .star, size: .large))
+        let filled = try ViewProbe.bitmap(of: StyleIconBadge(icon: .starFilled, size: .large))
         #expect(outline.count(of: ink) > 0)
         #expect(filled.count(of: ink) > outline.count(of: ink))
     }
 
     @Test(arguments: types)
     func textBadgeDrawsItsTextInItsTypesTextColor(row: TypeRow) throws {
-        let bitmap = try ViewProbe.bitmap(of: IconBadge(text: "█", size: .large, type: row.type))
+        let bitmap = try ViewProbe.bitmap(of: StyleIconBadge(text: "█", size: .large, type: row.type))
         #expect(bitmap.has(ViewProbe.components(of: row.fill), x: 4, y: bitmap.midY))
         #expect(bitmap.contains(ViewProbe.components(of: row.text)))
     }
 
     @Test
     func accentTextIsNotDrawnInTheIconColor() throws {
-        let bitmap = try ViewProbe.bitmap(of: IconBadge(text: "█", size: .large, type: .accent))
+        let bitmap = try ViewProbe.bitmap(of: StyleIconBadge(text: "█", size: .large, type: .accent))
         #expect(!bitmap.contains(ViewProbe.components(of: .accent)))
     }
 }
