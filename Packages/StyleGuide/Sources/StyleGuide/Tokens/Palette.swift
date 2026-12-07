@@ -95,9 +95,7 @@ public enum Palette: CaseIterable, Hashable, Sendable {
                         Rectangle()
                             .fill(token.color)
                             .frame(height: TokenPreviewMetrics.swatchHeight)
-                        Text(String(describing: token))
-                            .font(Typography.captionEmphasized.font)
-                            .foregroundStyle(Palette.textPrimary.color)
+                        StyleLabel(String(describing: token), typography: .captionEmphasized)
                             .padding(Spacing.spacing8)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -10,9 +10,7 @@
         var body: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.spacing16) {
-                    Text(title)
-                        .font(Typography.titleMedium.font)
-                        .foregroundStyle(Palette.textPrimary.color)
+                    StyleLabel(title, typography: .titleMedium)
                     content
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -43,12 +41,8 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: Spacing.spacing2) {
-                Text(name)
-                    .font(Typography.bodyEmphasized.font)
-                    .foregroundStyle(Palette.textPrimary.color)
-                Text(detail)
-                    .font(Typography.caption.font)
-                    .foregroundStyle(Palette.textSecondary.color)
+                StyleLabel(name, typography: .bodyEmphasized)
+                StyleLabel(detail, typography: .caption, color: .textSecondary)
             }
         }
     }

@@ -78,14 +78,9 @@ public enum Typography: CaseIterable, Hashable, Sendable {
             TokenPreviewCard {
                 ForEach(Typography.allCases, id: \.self) { token in
                     VStack(alignment: .leading, spacing: Spacing.spacing2) {
-                        Text(String(describing: token))
-                            .font(token.font)
-                            .tracking(token.tracking)
+                        StyleLabel(String(describing: token), typography: token)
                             .textCase(token == .overline ? .uppercase : nil)
-                            .foregroundStyle(Palette.textPrimary.color)
-                        Text(Self.detail(of: token))
-                            .font(Typography.caption.font)
-                            .foregroundStyle(Palette.textSecondary.color)
+                        StyleLabel(Self.detail(of: token), typography: .caption, color: .textSecondary)
                     }
                 }
             }
