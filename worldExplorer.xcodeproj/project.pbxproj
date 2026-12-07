@@ -16,6 +16,7 @@
 		2DA1030630C7B4A1005903C1 /* RemoteImage in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020630C7B4A1005903C1 /* RemoteImage */; };
 		2DA1030730C7B4A1005903C1 /* DITestSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020730C7B4A1005903C1 /* DITestSupport */; };
 		2DA1030830C7B4A1005903C1 /* NetworkingMocks in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020830C7B4A1005903C1 /* NetworkingMocks */; };
+		2DA1030930C7B4A1005903C1 /* StyleGuide in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020930C7B4A1005903C1 /* StyleGuide */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -70,6 +71,7 @@
 				2DA1030430C7B4A1005903C1 /* MVVM in Frameworks */,
 				2DA1030530C7B4A1005903C1 /* Networking in Frameworks */,
 				2DA1030630C7B4A1005903C1 /* RemoteImage in Frameworks */,
+				2DA1030930C7B4A1005903C1 /* StyleGuide in Frameworks */,
 			);
 		};
 		2D891CFE30C6B6F3005903C1 /* Frameworks */ = {
@@ -132,6 +134,7 @@
 				2DA1020430C7B4A1005903C1 /* MVVM */,
 				2DA1020530C7B4A1005903C1 /* Networking */,
 				2DA1020630C7B4A1005903C1 /* RemoteImage */,
+				2DA1020930C7B4A1005903C1 /* StyleGuide */,
 			);
 			productName = worldExplorer;
 			productReference = 2D891CEF30C6B6F2005903C1 /* worldExplorer.app */;
@@ -223,6 +226,7 @@
 				2DA1010430C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/MVVM" */,
 				2DA1010530C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/Networking" */,
 				2DA1010630C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/RemoteImage" */,
+				2DA1010730C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/StyleGuide" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 2D891CF030C6B6F2005903C1 /* Products */;
@@ -625,6 +629,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/RemoteImage;
 		};
+		2DA1010730C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/StyleGuide" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/StyleGuide;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -663,6 +671,10 @@
 		2DA1020830C7B4A1005903C1 /* NetworkingMocks */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = NetworkingMocks;
+		};
+		2DA1020930C7B4A1005903C1 /* StyleGuide */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = StyleGuide;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
