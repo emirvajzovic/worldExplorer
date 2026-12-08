@@ -4,6 +4,7 @@ import CountriesTestSupport
 import DI
 import DITestSupport
 import Foundation
+import Logger
 import Testing
 @testable import CountriesUI
 
@@ -613,6 +614,24 @@ struct CountryListViewModelTests {
         sut.trigger(.countrySelected(code: "DEU"))
 
         #expect(events == [.openCountry(code: "DEU")])
+    }
+
+    // MARK: - Logging
+
+    /// An event is logged by its name. What it carries is left out, so that
+    /// what a person typed is never written to the log.
+    @Test func logsAnEventByItsNameWithoutWhatItCarries() {
+        let log = InMemoryLogProvider()
+        TestDependencies.register()
+        TestDependencies.registerLogger(providers: [log])
+        let sut = CountryListViewModel()
+
+        sut.trigger(.filterSelected(id: "favorites"))
+
+        let entries = log.entries
+        #expect(entries.count == 1)
+        #expect(entries.first?.level == .debug)
+        #expect(entries.first?.text.hasSuffix("Triggered filterSelected") == true)
     }
 
     // MARK: - Search

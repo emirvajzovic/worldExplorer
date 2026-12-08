@@ -7,8 +7,8 @@ import Foundation
 
 /// Registers everything the Countries feature provides.
 ///
-/// The feature expects one thing from outside: a `NetworkProvider` that
-/// already carries the API's base URL and key.
+/// The feature expects two things from outside: a `NetworkProvider` that
+/// already carries the API's base URL and key, and a `Logger`.
 public enum CountriesDependencyContainer {
     public static func register(in container: DIContainer, isDemoMode: Bool) {
         let configuration = CountriesConfiguration(isDemoMode: isDemoMode)

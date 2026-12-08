@@ -1,5 +1,6 @@
 import Cache
 import CountriesDomain
+import CountriesTestSupport
 import DI
 import DITestSupport
 import Foundation
@@ -37,6 +38,7 @@ struct StandardFavoritesRepositoryTests {
 
     private func makeSUT(cache: StandardCache) -> StandardFavoritesRepository {
         DIContainer.shared.register(as: (any Cache).self, name: CountriesCacheName.favorites, override: true) { cache }
+        TestDependencies.registerLogger()
         return StandardFavoritesRepository()
     }
 }

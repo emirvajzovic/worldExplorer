@@ -429,6 +429,7 @@ struct StandardCountryRepositoryTests {
         container.register(as: (any NetworkProvider).self, override: true) { network }
         container.register(as: (any DatabaseProvider).self, name: CountriesDatabase.name, override: true) { database }
         container.register(as: (any Cache).self, name: CountriesCacheName.snapshot, override: true) { cache }
+        TestDependencies.registerLogger()
         return StandardCountryRepository()
     }
 }

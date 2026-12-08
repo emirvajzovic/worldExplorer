@@ -2,6 +2,7 @@ import CountriesDomain
 import CountriesUI
 import DI
 import DITestSupport
+import Logger
 import Networking
 import Testing
 @testable import AppComposition
@@ -20,6 +21,14 @@ struct CompositionTests {
         #expect(container.isRegistered((any FetchFavoritesUseCase).self))
         #expect(container.isRegistered((any ObserveConnectivityUseCase).self))
         #expect(!container.resolve(CountriesConfiguration.self).isDemoMode)
+    }
+
+    /// The feature's repositories, use cases and view models write to it.
+    @Test func registersTheLogger() {
+        let container = DIContainer.shared
+        DependencyContainer.register(in: container, configuration: AppConfiguration(configuredAPIKey: "rc_live_abc"))
+
+        #expect(container.resolve((any Logger).self) is StandardLogger)
     }
 
     @Test func withoutAKeyTheFeatureIsToldItRunsInDemoMode() {

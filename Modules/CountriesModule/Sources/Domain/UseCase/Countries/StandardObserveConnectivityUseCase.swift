@@ -1,7 +1,9 @@
 import DI
+import Logger
 
 public final class StandardObserveConnectivityUseCase: ObserveConnectivityUseCase, @unchecked Sendable {
     @Injected private var monitor: any ConnectivityMonitoring
+    @Injected private var logger: any Logger
 
     public init() {}
 
@@ -12,6 +14,7 @@ public final class StandardObserveConnectivityUseCase: ObserveConnectivityUseCas
                 var last: Bool?
                 for await isOnline in updates where isOnline != last {
                     last = isOnline
+                    logger.log(.debug, "The device is \(isOnline ? "online" : "offline")")
                     continuation.yield(isOnline)
                 }
                 continuation.finish()

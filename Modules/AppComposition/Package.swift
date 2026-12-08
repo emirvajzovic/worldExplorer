@@ -16,6 +16,7 @@ let package = Package(
         .package(path: "../CountriesModule"),
         .package(path: "../../Packages/Coordinator"),
         .package(path: "../../Packages/DI"),
+        .package(path: "../../Packages/Logger"),
         .package(path: "../../Packages/Networking"),
         .package(path: "../../Packages/StyleGuide"),
     ],
@@ -27,6 +28,7 @@ let package = Package(
                 .product(name: "CountriesUI", package: "CountriesModule"),
                 .product(name: "Coordinator", package: "Coordinator"),
                 .product(name: "DI", package: "DI"),
+                .product(name: "Logger", package: "Logger"),
                 .product(name: "Networking", package: "Networking"),
                 .product(name: "StyleGuide", package: "StyleGuide"),
             ],
@@ -40,6 +42,7 @@ let package = Package(
                 .product(name: "CountriesUI", package: "CountriesModule"),
                 .product(name: "DI", package: "DI"),
                 .product(name: "DITestSupport", package: "DI"),
+                .product(name: "Logger", package: "Logger"),
                 .product(name: "Networking", package: "Networking"),
             ],
             path: "Tests"

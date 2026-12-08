@@ -19,6 +19,7 @@ let package = Package(
         .package(path: "../../Packages/Coordinator"),
         .package(path: "../../Packages/Database"),
         .package(path: "../../Packages/DI"),
+        .package(path: "../../Packages/Logger"),
         .package(path: "../../Packages/MVVM"),
         .package(path: "../../Packages/Networking"),
         .package(path: "../../Packages/StyleGuide"),
@@ -30,6 +31,7 @@ let package = Package(
             name: "CountriesDomain",
             dependencies: [
                 .product(name: "DI", package: "DI"),
+                .product(name: "Logger", package: "Logger"),
             ],
             path: "Sources/Domain"
         ),
@@ -40,6 +42,7 @@ let package = Package(
                 .product(name: "Cache", package: "Cache"),
                 .product(name: "Database", package: "Database"),
                 .product(name: "DI", package: "DI"),
+                .product(name: "Logger", package: "Logger"),
                 .product(name: "Networking", package: "Networking"),
             ],
             path: "Sources/Data"
@@ -50,6 +53,7 @@ let package = Package(
                 "CountriesDomain",
                 .product(name: "Coordinator", package: "Coordinator"),
                 .product(name: "DI", package: "DI"),
+                .product(name: "Logger", package: "Logger"),
                 .product(name: "MVVM", package: "MVVM"),
                 .product(name: "StyleGuide", package: "StyleGuide"),
             ],
@@ -77,6 +81,7 @@ let package = Package(
             dependencies: [
                 "CountriesDomain",
                 .product(name: "DI", package: "DI"),
+                .product(name: "Logger", package: "Logger"),
             ],
             path: "Tests/Support"
         ),
@@ -112,6 +117,7 @@ let package = Package(
                 "CountriesTestSupport",
                 .product(name: "DI", package: "DI"),
                 .product(name: "DITestSupport", package: "DI"),
+                .product(name: "Logger", package: "Logger"),
                 .product(name: "StyleGuide", package: "StyleGuide"),
             ],
             path: "Tests/UI"
@@ -126,6 +132,7 @@ let package = Package(
                 .product(name: "Database", package: "Database"),
                 .product(name: "DI", package: "DI"),
                 .product(name: "DITestSupport", package: "DI"),
+                .product(name: "Logger", package: "Logger"),
                 .product(name: "Networking", package: "Networking"),
             ],
             path: "Tests/DI"

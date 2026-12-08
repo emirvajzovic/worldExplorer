@@ -143,6 +143,7 @@ struct FetchCountriesUseCaseTests {
 
     private func makeSUT(_ repository: StubCountryRepository) -> StandardFetchCountriesUseCase {
         DIContainer.shared.register(as: (any CountryRepository).self) { repository }
+        TestDependencies.registerLogger()
         return StandardFetchCountriesUseCase()
     }
 

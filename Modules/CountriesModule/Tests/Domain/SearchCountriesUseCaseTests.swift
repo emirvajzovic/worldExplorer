@@ -52,6 +52,7 @@ struct SearchCountriesUseCaseTests {
 
     private func makeSUT(_ repository: StubCountryRepository) -> StandardSearchCountriesUseCase {
         DIContainer.shared.register(as: (any CountryRepository).self) { repository }
+        TestDependencies.registerLogger()
         return StandardSearchCountriesUseCase()
     }
 }

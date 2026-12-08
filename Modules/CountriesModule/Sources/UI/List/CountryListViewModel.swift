@@ -2,6 +2,7 @@ import Combine
 import CountriesDomain
 import DI
 import Foundation
+import Logger
 import MVVM
 import Observation
 import StyleGuide
@@ -32,6 +33,7 @@ final class CountryListViewModel: ViewModel {
     @ObservationIgnored @Injected private var observeConnectivity: any ObserveConnectivityUseCase
     @ObservationIgnored @Injected private var searchCountries: any SearchCountriesUseCase
     @ObservationIgnored @Injected private var configuration: CountriesConfiguration
+    @ObservationIgnored @Injected private var logger: any Logger
 
     // MARK: - Domain data
 
@@ -71,6 +73,9 @@ final class CountryListViewModel: ViewModel {
     }
 
     func trigger(_ event: CountryListViewEvent) {
+        // The name of the event alone: what it carries stays out of the log.
+        logger.log(.debug, "Triggered \(event.logDescription)")
+
         switch event {
         case .onAppear:
             // Favorites can change on another screen, so they are read on every appearance.
@@ -188,17 +193,22 @@ final class CountryListViewModel: ViewModel {
 
                 switch update {
                 case let .saved(snapshot):
+                    logger.log(.debug, "Showing \(snapshot.countries.count) saved countries")
                     updateCountries(snapshot.countries)
                 case let .fresh(snapshot):
+                    logger.log(.debug, "Showing \(snapshot.countries.count) countries from the server")
                     refreshFailure = nil
                     updateCountries(snapshot.countries)
                 case let .refreshFailed(error):
+                    logger.log(.debug, "The list could not be refreshed: \(error.reason)")
                     updateRefreshFailure(error)
                 }
             }
         } catch {
             guard !Task.isCancelled else { return }
-            updateLoadFailure(CountriesError(error))
+            let failure = CountriesError(error)
+            logger.log(.debug, "The list could not be loaded: \(failure.reason)")
+            updateLoadFailure(failure)
         }
     }
 
@@ -316,11 +326,14 @@ final class CountryListViewModel: ViewModel {
             // A search that was given up leaves the answer to what replaced it.
             guard !Task.isCancelled else { return }
 
+            logger.log(.debug, "The server found \(found.count) countries")
             foundCodes = Set(found.map(\.code))
         } catch {
             guard !Task.isCancelled else { return }
 
-            searchFailure = CountriesError(error)
+            let failure = CountriesError(error)
+            logger.log(.debug, "The search failed: \(failure.reason)")
+            searchFailure = failure
         }
         searchTask = nil
 

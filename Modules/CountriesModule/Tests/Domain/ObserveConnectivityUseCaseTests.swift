@@ -29,6 +29,7 @@ struct ObserveConnectivityUseCaseTests {
     func reportsTheFirstAnswerAndEachChange(scenario: Scenario) async {
         let monitor = StubConnectivityMonitor()
         DIContainer.shared.register(as: (any ConnectivityMonitoring).self) { monitor }
+        TestDependencies.registerLogger()
         let sut = StandardObserveConnectivityUseCase()
 
         for isOnline in scenario.reachability {

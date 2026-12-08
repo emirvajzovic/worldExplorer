@@ -3,6 +3,7 @@ import CountriesDomain
 import Database
 import DI
 import Foundation
+import Logger
 import Networking
 import SwiftData
 
@@ -29,6 +30,9 @@ public actor StandardCountryRepository: CountryRepository {
     @Injected(name: CountriesCacheName.snapshot)
     private var cache: any Cache
 
+    @Injected
+    private var logger: any Logger
+
     /// The saved list as this repository last read or wrote it, so the
     /// database is not read again for what is already at hand. Nothing else
     /// writes the list.
@@ -38,9 +42,14 @@ public actor StandardCountryRepository: CountryRepository {
 
     public func cachedSnapshot() async -> CachedSnapshot? {
         if let cached: CachedCountries = await cache.value(forKey: Self.cacheKey) {
+            logger.log(.debug, "The cache holds \(cached.snapshot.countries.count) countries from the \(cached.source)")
             return CachedSnapshot(snapshot: cached.snapshot, isValid: cached.source == .network)
         }
-        guard let saved = await savedSnapshot() else { return nil }
+        guard let saved = await savedSnapshot() else {
+            logger.log(.debug, "No list in the cache or the database")
+            return nil
+        }
+        logger.log(.debug, "The database holds \(saved.countries.count) countries")
         return CachedSnapshot(snapshot: saved, isValid: false)
     }
 
@@ -79,6 +88,7 @@ public actor StandardCountryRepository: CountryRepository {
     /// after the last page, or with what the database holds when the device
     /// turns out to be offline.
     private func sync(into continuation: AsyncThrowingStream<CountrySnapshot, any Error>.Continuation) async throws {
+        logger.log(.debug, "Refreshing the list from the network")
         let saved = await savedSnapshot()
         var latest = saved
         await cache.removeValue(forKey: Self.cacheKey)
@@ -97,6 +107,7 @@ public actor StandardCountryRepository: CountryRepository {
             while hasMore {
                 let page = try await fetchCountriesPage(offset: offset)
                 try Task.checkCancellation()
+                logger.log(.debug, "Fetched \(page.countries.count) countries at offset \(offset)")
 
                 for country in page.countries {
                     fetchedCodes.insert(country.code)
@@ -123,10 +134,12 @@ public actor StandardCountryRepository: CountryRepository {
                 latest = snapshot
                 if !hasMore {
                     await cache.insert(CachedCountries(snapshot: snapshot, source: .network), forKey: Self.cacheKey)
+                    logger.log(.debug, "Refresh complete: \(countries.count) countries")
                 }
                 continuation.yield(snapshot)
             }
         } catch let error as CountriesError where error.reason == .offline {
+            logger.log(.debug, "Refresh stopped: the device is offline")
             if let latest {
                 await cache.insert(CachedCountries(snapshot: latest, source: .database), forKey: Self.cacheKey)
             }
@@ -146,6 +159,7 @@ public actor StandardCountryRepository: CountryRepository {
             hasMore = page.hasMore
         }
 
+        logger.log(.debug, "Search found \(countries.count) countries")
         return countries
     }
 }
@@ -166,7 +180,9 @@ private extension StandardCountryRepository {
             let page: CountryPageDTO = try await network.request(request)
             return page.toPage()
         } catch {
-            throw CountriesErrorMapper.map(error)
+            let failure = CountriesErrorMapper.map(error)
+            logger.log(.debug, "The request ended with \(failure)")
+            throw failure
         }
     }
 }

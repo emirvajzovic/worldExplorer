@@ -6,6 +6,7 @@ import Database
 import DI
 import DITestSupport
 import Foundation
+import Logger
 import Networking
 import Testing
 
@@ -48,9 +49,10 @@ struct CountriesDependencyContainerTests {
         #expect(container.isRegistered((any Cache).self, name: CountriesCacheName.favorites))
     }
 
-    /// Everything the feature registers finds what it needs: with a network
-    /// that answers one page, the fetch use case delivers the country, and the
-    /// next fetch is answered by that list, which is still valid.
+    /// Everything the feature registers finds what it needs: with a logger and
+    /// a network that answers one page, as the app provides them, the fetch use
+    /// case delivers the country, and the next fetch is answered by that list,
+    /// which is still valid.
     @Test func theRegisteredPartsWorkTogether() async throws {
         let container = DIContainer.shared
         CountriesDependencyContainer.register(in: container, isDemoMode: false)
@@ -58,6 +60,7 @@ struct CountriesDependencyContainerTests {
             CountriesDatabase.makeProvider(storage: .memory)
         }
         container.register(as: (any NetworkProvider).self, override: true) { OnePageNetworkProvider() }
+        container.register(as: (any Logger).self, override: true) { StandardLogger(providers: []) }
 
         let first = try await updates(of: container.resolve((any FetchCountriesUseCase).self))
         let second = try await updates(of: container.resolve((any FetchCountriesUseCase).self))
