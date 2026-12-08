@@ -1,4 +1,5 @@
 #if DEBUG
+    import Combine
     import Testing
     @testable import MVVM
 
@@ -39,11 +40,14 @@
             #expect(sut.state == DemoState(title: "stable"))
         }
 
-        @Test("Triggering never fires onEvent.")
+        @Test("Triggering never sends through eventPublisher.")
         func whenTriggered_shouldNotEmitEvents() {
             let sut = makeSUT()
             var emitted = false
-            sut.onEvent = { _ in emitted = true }
+            var cancellables: Set<AnyCancellable> = []
+            sut.eventPublisher
+                .sink { _ in emitted = true }
+                .store(in: &cancellables)
 
             sut.trigger(.tap)
 

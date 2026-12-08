@@ -1,4 +1,5 @@
 #if DEBUG
+    import Combine
     import Observation
 
     /// A ready-made ``ViewModel`` for SwiftUI previews and snapshot tests.
@@ -24,7 +25,11 @@
         VMEvent: ViewModelEvent
     >: ViewModel {
         public private(set) var state: State
-        public var onEvent: ((VMEvent) -> Void)?
+
+        /// Never emits: preview view models don't signal an owner.
+        public var eventPublisher: AnyPublisher<VMEvent, Never> {
+            Empty(completeImmediately: false).eraseToAnyPublisher()
+        }
 
         /// Creates a preview view model pinned to `state`.
         public init(state: State) {
