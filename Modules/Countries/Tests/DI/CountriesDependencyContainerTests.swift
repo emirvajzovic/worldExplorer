@@ -1,7 +1,12 @@
+import Cache
+import CountriesData
 import CountriesDI
 import CountriesDomain
+import Database
 import DI
 import DITestSupport
+import Foundation
+import Networking
 import Testing
 
 @Suite(.freshContainer)
@@ -19,5 +24,75 @@ struct CountriesDependencyContainerTests {
         CountriesDependencyContainer.register(in: .shared, isDemoMode: true)
 
         #expect(DIContainer.shared.resolve(CountriesConfiguration.self).isDemoMode)
+    }
+
+    @Test func registersTheUseCases() {
+        let container = DIContainer.shared
+        CountriesDependencyContainer.register(in: container, isDemoMode: false)
+
+        #expect(container.resolve((any FetchCountriesUseCase).self) is StandardFetchCountriesUseCase)
+        #expect(container.resolve((any ObserveReconnectionUseCase).self) is StandardObserveReconnectionUseCase)
+        #expect(container.resolve((any SearchCountriesUseCase).self) is StandardSearchCountriesUseCase)
+        #expect(container.resolve((any FetchFavoritesUseCase).self) is StandardFetchFavoritesUseCase)
+    }
+
+    @Test func registersTheDataLayer() {
+        let container = DIContainer.shared
+        CountriesDependencyContainer.register(in: container, isDemoMode: false)
+
+        #expect(container.resolve((any CountriesService).self) is RESTCountriesService)
+        #expect(container.resolve((any CountryRepository).self) is StandardCountryRepository)
+        #expect(container.resolve((any FavoritesRepository).self) is StandardFavoritesRepository)
+        #expect(container.resolve((any ConnectivityMonitoring).self) is NetworkPathConnectivityMonitor)
+        #expect(container.resolve((any CountriesStore).self) is SwiftDataCountriesStore)
+        #expect(container.isRegistered((any Cache).self, name: CountriesCacheName.snapshot))
+        #expect(container.isRegistered((any DatabaseProvider).self, name: CountriesDatabase.name))
+        #expect(container.isRegistered((any Cache).self, name: CountriesCacheName.favorites))
+    }
+
+    /// Everything the feature registers finds what it needs: with a network
+    /// that answers one page, the fetch use case delivers the country, and the
+    /// next fetch is answered by that list, which is still valid.
+    @Test func theRegisteredPartsWorkTogether() async throws {
+        let container = DIContainer.shared
+        CountriesDependencyContainer.register(in: container, isDemoMode: false)
+        container.register(as: (any DatabaseProvider).self, name: CountriesDatabase.name, override: true) {
+            CountriesDatabase.makeProvider(storage: .memory)
+        }
+        container.register(as: (any NetworkProvider).self, override: true) { OnePageNetworkProvider() }
+
+        let first = try await updates(of: container.resolve((any FetchCountriesUseCase).self))
+        let second = try await updates(of: container.resolve((any FetchCountriesUseCase).self))
+
+        guard case let .fresh(snapshot)? = first.first, first.count == 1 else {
+            Issue.record("Expected one fresh list, got \(first)")
+            return
+        }
+        #expect(snapshot.countries.map(\.code) == ["CAN"])
+        #expect(second == [.saved(snapshot)])
+    }
+
+    // MARK: - Helpers
+
+    private func updates(of useCase: any FetchCountriesUseCase) async throws -> [CountriesUpdate] {
+        var updates: [CountriesUpdate] = []
+        for try await update in useCase.execute() {
+            updates.append(update)
+        }
+        return updates
+    }
+}
+
+private struct OnePageNetworkProvider: NetworkProvider {
+    func get(url _: String, headers _: [String: String]?, queryParameters _: [String: String]?) async throws -> Data {
+        Data(#"{"data":{"objects":[{"names":{"common":"Canada"},"codes":{"alpha_2":"CA","alpha_3":"CAN"}}],"meta":{"more":false}}}"#.utf8)
+    }
+
+    func request<T: Decodable & Sendable>(_: any NetworkRequest) async throws -> T {
+        throw URLError(.unsupportedURL)
+    }
+
+    func request(_: any NetworkRequest) async throws {
+        throw URLError(.unsupportedURL)
     }
 }

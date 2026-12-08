@@ -1,0 +1,107 @@
+import Cache
+import CountriesDomain
+import DI
+import Foundation
+
+/// The countries: the list on the server, the list saved in the database and
+/// the one of them the cache holds.
+///
+/// The cache registered as ``CountriesCacheName/snapshot`` holds one list. A
+/// complete answer of the network goes into it and is valid until the cache's
+/// policy expires it. When the device is offline the database's list goes into
+/// it instead, and is not valid: the network is asked again at the next chance.
+/// When the cache gives nothing, the database's list is what there is to show.
+public actor StandardCountryRepository: CountryRepository {
+    static let cacheKey = "snapshot"
+
+    @Injected private var service: any CountriesService
+    @Injected private var store: any CountriesStore
+    @Injected(name: CountriesCacheName.snapshot) private var cache: any Cache
+
+    public init() {}
+
+    public func cachedSnapshot() async -> CachedSnapshot? {
+        if let cached: CachedCountries = await cache.value(forKey: Self.cacheKey) {
+            return CachedSnapshot(snapshot: cached.snapshot, isValid: cached.source == .network)
+        }
+        guard let saved = await store.savedSnapshot() else { return nil }
+        return CachedSnapshot(snapshot: saved, isValid: false)
+    }
+
+    public nonisolated func refreshSnapshot() -> AsyncThrowingStream<CountrySnapshot, any Error> {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    try await self.sync(into: continuation)
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    /// Merges the server's pages into the saved list, saving after each one.
+    ///
+    /// Until the last page the list keeps the countries saved before, so a sync
+    /// that stops partway never leaves less than there was. It also keeps the
+    /// time of the earlier fetch, since most of it is still from then.
+    ///
+    /// The cache is emptied first and filled at the end: with the whole list
+    /// after the last page, or with what the database holds when the device
+    /// turns out to be offline.
+    private func sync(into continuation: AsyncThrowingStream<CountrySnapshot, any Error>.Continuation) async throws {
+        let saved = await store.savedSnapshot()
+        var latest = saved
+        await cache.removeValue(forKey: Self.cacheKey)
+
+        do {
+            var countries = saved?.countries ?? []
+            var fetchedCodes: Set<String> = []
+            var offset = 0
+            var hasMore = true
+
+            while hasMore {
+                let page = try await service.fetchCountriesPage(offset: offset)
+                try Task.checkCancellation()
+
+                for country in page.countries {
+                    fetchedCodes.insert(country.code)
+                    if let index = countries.firstIndex(where: { $0.code == country.code }) {
+                        countries[index] = country
+                    } else {
+                        countries.append(country)
+                    }
+                }
+                offset += CountriesAPI.pageSize
+                hasMore = page.hasMore
+
+                let fetchedAt: Date
+                if hasMore {
+                    fetchedAt = saved?.fetchedAt ?? Date()
+                } else {
+                    countries.removeAll { !fetchedCodes.contains($0.code) }
+                    fetchedAt = Date()
+                }
+
+                let snapshot = CountrySnapshot(fetchedAt: fetchedAt, countries: countries)
+                await store.save(snapshot)
+                latest = snapshot
+                if !hasMore {
+                    await cache.insert(CachedCountries(snapshot: snapshot, source: .network), forKey: Self.cacheKey)
+                }
+                continuation.yield(snapshot)
+            }
+        } catch let error as CountriesError where error.reason == .offline {
+            if let latest {
+                await cache.insert(CachedCountries(snapshot: latest, source: .database), forKey: Self.cacheKey)
+            }
+            throw error
+        }
+    }
+
+    public func searchCountries(named query: String) async throws -> [Country] {
+        try await service.searchCountries(named: query)
+    }
+}

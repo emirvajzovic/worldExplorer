@@ -15,19 +15,32 @@ let package = Package(
         .library(name: "Countries", targets: ["CountriesDomain", "CountriesData", "CountriesUI", "CountriesDI"]),
     ],
     dependencies: [
+        .package(path: "../../Packages/Cache"),
+        .package(path: "../../Packages/Coordinator"),
+        .package(path: "../../Packages/Database"),
         .package(path: "../../Packages/DI"),
+        .package(path: "../../Packages/MVVM"),
+        .package(path: "../../Packages/Networking"),
+        .package(path: "../../Packages/StyleGuide"),
     ],
     targets: [
         // MARK: - Sources
 
         .target(
             name: "CountriesDomain",
+            dependencies: [
+                .product(name: "DI", package: "DI"),
+            ],
             path: "Sources/Domain"
         ),
         .target(
             name: "CountriesData",
             dependencies: [
                 "CountriesDomain",
+                .product(name: "Cache", package: "Cache"),
+                .product(name: "Database", package: "Database"),
+                .product(name: "DI", package: "DI"),
+                .product(name: "Networking", package: "Networking"),
             ],
             path: "Sources/Data"
         ),
@@ -35,6 +48,10 @@ let package = Package(
             name: "CountriesUI",
             dependencies: [
                 "CountriesDomain",
+                .product(name: "Coordinator", package: "Coordinator"),
+                .product(name: "DI", package: "DI"),
+                .product(name: "MVVM", package: "MVVM"),
+                .product(name: "StyleGuide", package: "StyleGuide"),
             ],
             path: "Sources/UI",
             resources: [
@@ -46,6 +63,8 @@ let package = Package(
             dependencies: [
                 "CountriesDomain",
                 "CountriesData",
+                .product(name: "Cache", package: "Cache"),
+                .product(name: "Database", package: "Database"),
                 .product(name: "DI", package: "DI"),
             ],
             path: "Sources/DI"
@@ -57,6 +76,7 @@ let package = Package(
             name: "CountriesTestSupport",
             dependencies: [
                 "CountriesDomain",
+                .product(name: "DI", package: "DI"),
             ],
             path: "Tests/Support"
         ),
@@ -65,6 +85,8 @@ let package = Package(
             dependencies: [
                 "CountriesDomain",
                 "CountriesTestSupport",
+                .product(name: "DI", package: "DI"),
+                .product(name: "DITestSupport", package: "DI"),
             ],
             path: "Tests/Domain"
         ),
@@ -74,6 +96,11 @@ let package = Package(
                 "CountriesData",
                 "CountriesDomain",
                 "CountriesTestSupport",
+                .product(name: "Cache", package: "Cache"),
+                .product(name: "Database", package: "Database"),
+                .product(name: "DI", package: "DI"),
+                .product(name: "DITestSupport", package: "DI"),
+                .product(name: "Networking", package: "Networking"),
             ],
             path: "Tests/Data"
         ),
@@ -83,6 +110,9 @@ let package = Package(
                 "CountriesUI",
                 "CountriesDomain",
                 "CountriesTestSupport",
+                .product(name: "DI", package: "DI"),
+                .product(name: "DITestSupport", package: "DI"),
+                .product(name: "StyleGuide", package: "StyleGuide"),
             ],
             path: "Tests/UI"
         ),
@@ -90,9 +120,13 @@ let package = Package(
             name: "CountriesDITests",
             dependencies: [
                 "CountriesDI",
+                "CountriesData",
                 "CountriesDomain",
+                .product(name: "Cache", package: "Cache"),
+                .product(name: "Database", package: "Database"),
                 .product(name: "DI", package: "DI"),
                 .product(name: "DITestSupport", package: "DI"),
+                .product(name: "Networking", package: "Networking"),
             ],
             path: "Tests/DI"
         ),
