@@ -16,6 +16,10 @@ public struct CountriesViewFactory: ViewFactory {
             if let viewModel = coordinator.viewModel(for: route, as: CountryListViewModel.self) {
                 CountryListView(viewModel: viewModel)
             }
+        case .countryDetail:
+            if let viewModel = coordinator.viewModel(for: route, as: CountryDetailViewModel.self) {
+                CountryDetailView(viewModel: viewModel)
+            }
         }
     }
 }

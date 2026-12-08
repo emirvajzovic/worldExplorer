@@ -8,6 +8,8 @@ extension CountriesError {
         switch reason {
         case .offline:
             return .offline
+        case .notFound:
+            return .search
         case .unauthorized, .server, .invalidResponse:
             return .info
         }
@@ -21,6 +23,8 @@ extension CountriesError {
             return .errorUnauthorizedMessage
         case .server, .invalidResponse:
             return .errorServerMessage
+        case .notFound:
+            return .errorNotFoundMessage
         }
     }
 }

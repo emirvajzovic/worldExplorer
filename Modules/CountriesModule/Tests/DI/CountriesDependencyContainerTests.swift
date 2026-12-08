@@ -35,6 +35,9 @@ struct CountriesDependencyContainerTests {
         #expect(container.resolve((any ObserveConnectivityUseCase).self) is StandardObserveConnectivityUseCase)
         #expect(container.resolve((any SearchCountriesUseCase).self) is StandardSearchCountriesUseCase)
         #expect(container.resolve((any FetchFavoritesUseCase).self) is StandardFetchFavoritesUseCase)
+        #expect(container.resolve((any AddToFavoritesUseCase).self) is StandardAddToFavoritesUseCase)
+        #expect(container.resolve((any RemoveFromFavoritesUseCase).self) is StandardRemoveFromFavoritesUseCase)
+        #expect(container.resolve((any FetchCountryDetailsUseCase).self) is StandardFetchCountryDetailsUseCase)
     }
 
     @Test func registersTheDataLayer() {

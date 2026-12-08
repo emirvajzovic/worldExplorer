@@ -31,4 +31,35 @@ struct CountriesCatalogTests {
         #expect(String(localized: .bannerRefreshFailedTitle) == "Can’t refresh countries")
         #expect(String(localized: .bannerRefreshFailedMessage) == "Showing saved countries.")
     }
+
+    /// The words of the detail screen's design, as the catalog holds them.
+    @Test func theDetailsTextIsTheTextOfTheDesign() {
+        #expect(String(localized: .detailPopulation) == "Population")
+        #expect(String(localized: .detailCapitalsLabel(capitals: 1)) == "Capital")
+        #expect(String(localized: .detailCapitalsLabel(capitals: 2)) == "Capitals")
+        #expect(String(localized: .detailRegion) == "Region")
+        #expect(String(localized: .detailSubregion) == "Subregion")
+        #expect(String(localized: .detailCurrenciesTitle(currencies: 1)) == "Currency")
+        #expect(String(localized: .detailCurrenciesTitle(currencies: 2)) == "Currencies")
+        #expect(String(localized: .detailLanguagesTitle(languages: 1)) == "Language")
+        #expect(String(localized: .detailLanguagesTitle(languages: 4)) == "Languages")
+        #expect(String(localized: .detailBordersTitle(9)) == "Bordering Countries · 9")
+        #expect(String(localized: .detailNoBorders) == "No land borders")
+        #expect(String(localized: .detailNotAvailable) == "Not available")
+    }
+
+    /// The star's label names what a tap does.
+    @Test func theStarSaysWhatATapDoes() {
+        #expect(String(localized: .favoriteAdd) == "Add to favorites")
+        #expect(String(localized: .favoriteRemove) == "Remove from favorites")
+    }
+
+    @Test func theDetailsStatesSayWhatHappened() {
+        #expect(String(localized: .detailLoading) == "Loading country")
+        #expect(String(localized: .detailRefreshing) == "Checking for newer details")
+        #expect(String(localized: .detailErrorTitle) == "Can’t load this country")
+        #expect(String(localized: .errorNotFoundMessage) == "This country couldn’t be found.")
+        #expect(String(localized: .detailBannerRefreshFailedTitle) == "Can’t refresh this country")
+        #expect(String(localized: .detailBannerSavedMessage) == "Showing the details saved on this device.")
+    }
 }

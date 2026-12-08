@@ -25,6 +25,27 @@ struct PresentationTests {
         #expect(String(localized: error.message) == "The server couldn’t send the countries. Try again in a moment.")
     }
 
+    @Test func aCountryNobodyHasIsExplained() {
+        let error = CountriesError(reason: .notFound, detail: "codes.alpha_3/XXX")
+
+        #expect(error.icon == .search)
+        #expect(String(localized: error.message) == "This country couldn’t be found.")
+    }
+
+    // MARK: - Flag
+
+    @Test func aFlagIsAskedForByItsLowerCaseCodeInTheWidthOfItsPlace() {
+        #expect(FlagImage.url(alpha2Code: "DE", width: .large)?.absoluteString
+            == "https://flags.restcountries.com/v5/w640/de.png")
+        #expect(FlagImage.url(alpha2Code: "fr", width: .small)?.absoluteString
+            == "https://flags.restcountries.com/v5/w160/fr.png")
+    }
+
+    @Test func aCountryWithoutATwoLetterCodeHasNoFlagPicture() {
+        #expect(FlagImage.url(alpha2Code: "", width: .small) == nil)
+        #expect(FlagImage.url(alpha2Code: "  ", width: .large) == nil)
+    }
+
     // MARK: - Index
 
     @Test(arguments: [

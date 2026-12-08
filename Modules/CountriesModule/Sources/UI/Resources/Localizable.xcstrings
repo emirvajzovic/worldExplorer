@@ -14,7 +14,7 @@
       }
     },
     "actionTryAgain" : {
-      "comment" : "Button on the error screen: try to load the countries again.",
+      "comment" : "Button on an error screen: try to load what failed again.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -97,6 +97,240 @@
         }
       }
     },
+    "detailBannerRefreshFailedTitle" : {
+      "comment" : "Title of the banner on a country's detail screen when the server could not send newer details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t refresh this country"
+          }
+        }
+      }
+    },
+    "detailBannerSavedMessage" : {
+      "comment" : "Message of the banner on a country's detail screen when the details shown are the ones saved on the device.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing the details saved on this device."
+          }
+        }
+      }
+    },
+    "detailBordersTitle" : {
+      "comment" : "Heading of the card listing the countries on a country's borders, shown in capitals. %lld is the number of bordering countries.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bordering Countries · %lld"
+          }
+        }
+      }
+    },
+    "detailCapitalsLabel" : {
+      "comment" : "Label of the tile listing a country's capital city or cities. The number of capitals selects the form and is not displayed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@capitals@"
+          },
+          "substitutions" : {
+            "capitals" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Capital"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Capitals"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "detailCurrenciesTitle" : {
+      "comment" : "Heading of the card listing a country's currencies, shown in capitals. The number of currencies selects the form and is not displayed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@currencies@"
+          },
+          "substitutions" : {
+            "currencies" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Currency"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Currencies"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "detailErrorTitle" : {
+      "comment" : "Title shown instead of a country's details when they could not be loaded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t load this country"
+          }
+        }
+      }
+    },
+    "detailLanguagesTitle" : {
+      "comment" : "Heading of the card listing a country's languages, shown in capitals. The number of languages selects the form and is not displayed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@languages@"
+          },
+          "substitutions" : {
+            "languages" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Language"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Languages"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "detailLoading" : {
+      "comment" : "Spoken by VoiceOver for the indicator shown while a country's detail screen loads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading country"
+          }
+        }
+      }
+    },
+    "detailNoBorders" : {
+      "comment" : "Shown in the card of bordering countries when a country has no land borders.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No land borders"
+          }
+        }
+      }
+    },
+    "detailNotAvailable" : {
+      "comment" : "Shown in place of a fact or a list the server does not give for a country.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available"
+          }
+        }
+      }
+    },
+    "detailPopulation" : {
+      "comment" : "Label of the tile showing a country's population.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Population"
+          }
+        }
+      }
+    },
+    "detailRefreshing" : {
+      "comment" : "Spoken by VoiceOver for the small indicator beside a country's name while the server is asked for newer details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking for newer details"
+          }
+        }
+      }
+    },
+    "detailRegion" : {
+      "comment" : "Label of the tile showing the region a country is in, such as Europe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Region"
+          }
+        }
+      }
+    },
+    "detailSubregion" : {
+      "comment" : "Label of the tile showing the subregion a country is in, such as Western Europe.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subregion"
+          }
+        }
+      }
+    },
     "emptyCountriesMessage" : {
       "comment" : "Explanation under the title when the server has no countries.",
       "extractionState" : "manual",
@@ -145,6 +379,18 @@
         }
       }
     },
+    "errorNotFoundMessage" : {
+      "comment" : "Explanation on the error screen when the server has no country with the code that was asked for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This country couldn’t be found."
+          }
+        }
+      }
+    },
     "errorOfflineMessage" : {
       "comment" : "Explanation on the error screen when the device has no connection.",
       "extractionState" : "manual",
@@ -189,6 +435,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The server didn’t accept the API key. Check the key, then try again."
+          }
+        }
+      }
+    },
+    "favoriteAdd" : {
+      "comment" : "Spoken by VoiceOver for the star in the navigation bar of a country that is not a favorite: what a tap does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to favorites"
+          }
+        }
+      }
+    },
+    "favoriteRemove" : {
+      "comment" : "Spoken by VoiceOver for the filled star in the navigation bar of a favorite country: what a tap does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from favorites"
           }
         }
       }

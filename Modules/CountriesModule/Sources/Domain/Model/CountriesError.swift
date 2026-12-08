@@ -9,6 +9,8 @@ public struct CountriesError: Error, Equatable, Sendable {
         case server
         /// The server answered with something that is not a list of countries.
         case invalidResponse
+        /// The server has no country with the code that was asked for.
+        case notFound
     }
 
     public let reason: Reason

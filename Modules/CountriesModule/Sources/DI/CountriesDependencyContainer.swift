@@ -49,5 +49,12 @@ public enum CountriesDependencyContainer {
         }
         container.register(as: (any SearchCountriesUseCase).self, override: true) { StandardSearchCountriesUseCase() }
         container.register(as: (any FetchFavoritesUseCase).self, override: true) { StandardFetchFavoritesUseCase() }
+        container.register(as: (any AddToFavoritesUseCase).self, override: true) { StandardAddToFavoritesUseCase() }
+        container.register(as: (any RemoveFromFavoritesUseCase).self, override: true) {
+            StandardRemoveFromFavoritesUseCase()
+        }
+        container.register(as: (any FetchCountryDetailsUseCase).self, override: true) {
+            StandardFetchCountryDetailsUseCase()
+        }
     }
 }
