@@ -6,6 +6,7 @@ struct SampleRequest: NetworkRequest {
     var path: String
     var method: HTTPMethod = .get
     var headers: [String: String] = [:]
+    var queryParameters: [String: String] = [:]
     var body: Data?
 }
 

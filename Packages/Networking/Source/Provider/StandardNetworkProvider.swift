@@ -2,9 +2,10 @@ import Foundation
 
 /// The default ``NetworkProvider``, built on `URLSession`.
 ///
-/// It resolves each ``NetworkRequest`` against `baseURL`, runs it through the
-/// optional ``NetworkInterceptor``, validates the status code, and (for the
-/// decoding overload) decodes the body with a fresh `JSONDecoder`.
+/// It resolves each ``NetworkRequest`` against `baseURL`, adds the request's
+/// query parameters, runs it through the optional ``NetworkInterceptor``,
+/// validates the status code, and (for the decoding overload) decodes the body
+/// with a fresh `JSONDecoder`.
 ///
 /// The type is `Sendable`: all of its stored state is immutable and each stored
 /// value is itself `Sendable`, so one provider can back an entire app and be
@@ -65,8 +66,19 @@ public final class StandardNetworkProvider: NetworkProvider {
             throw NetworkError.invalidURL
         }
 
-        let initialURL = baseURL.appendingPathComponent(request.path)
-        var urlRequest = URLRequest(url: initialURL)
+        var url = baseURL.appendingPathComponent(request.path)
+        if !request.queryParameters.isEmpty {
+            guard var urlComponents = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+                throw NetworkError.invalidURL
+            }
+            urlComponents.queryItems = request.queryParameters.map { URLQueryItem(name: $0.key, value: $0.value) }
+            guard let urlWithQuery = urlComponents.url else {
+                throw NetworkError.invalidURL
+            }
+            url = urlWithQuery
+        }
+
+        var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = request.method.rawValue
         urlRequest.allHTTPHeaderFields = request.headers
         urlRequest.httpBody = request.body
