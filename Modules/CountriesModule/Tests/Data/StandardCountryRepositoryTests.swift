@@ -395,7 +395,120 @@ struct StandardCountryRepositoryTests {
         }
     }
 
+    // MARK: - One country
+
+    @Test func aCountryIsAskedOfTheServerByItsCode() async throws {
+        let network = ScriptedNetworkProvider(.page([.germany]))
+        let sut = makeSUT(network)
+
+        #expect(try await sut.fetchCountry(code: "DEU") == .germany)
+        #expect(await network.requests == [.countryDetails(code: "DEU")])
+    }
+
+    /// The server answers a code it does not know with an empty page.
+    @Test func aCodeTheServerDoesNotKnowIsNoCountry() async throws {
+        let sut = makeSUT(ScriptedNetworkProvider(.page([])))
+
+        #expect(try await sut.fetchCountry(code: "XXX") == nil)
+    }
+
+    @Test func aCountryStartsNoList() async throws {
+        let sut = makeSUT(ScriptedNetworkProvider(.page([.germany])))
+
+        _ = try await sut.fetchCountry(code: "DEU")
+
+        #expect(await sut.cachedSnapshot() == nil)
+    }
+
+    @Test func aCountryTakesItsPlaceInTheCachedList() async throws {
+        let sut = makeSUT(ScriptedNetworkProvider(.page([.france, .germany, .canada]), .page([Self.renamedGermany])))
+        let last = try #require(try await refresh(sut).last)
+
+        _ = try await sut.fetchCountry(code: "DEU")
+
+        let updated = CountrySnapshot(fetchedAt: last.fetchedAt, countries: [.france, Self.renamedGermany, .canada])
+        #expect(await sut.cachedSnapshot() == CachedSnapshot(snapshot: updated, isValid: true))
+    }
+
+    /// The database's list, cached while offline, stays not valid.
+    @Test func aCountryKeepsTheSourceOfTheCachedList() async throws {
+        let cache = StandardCache()
+        let sut = makeSUT(ScriptedNetworkProvider(.page([.germany]), .offline, .page([Self.renamedGermany])), cache: cache)
+        let saved = try #require(try await refresh(sut).last)
+        #expect(await refreshFailure(of: sut)?.reason == .offline)
+
+        _ = try await sut.fetchCountry(code: "DEU")
+
+        let updated = CountrySnapshot(fetchedAt: saved.fetchedAt, countries: [Self.renamedGermany])
+        let cached: CachedCountries? = await cache.value(forKey: StandardCountryRepository.cacheKey)
+        #expect(cached == CachedCountries(snapshot: updated, source: .database))
+    }
+
+    @Test func aCountryTheCachedListDoesNotHoldIsNotAdded() async throws {
+        let sut = makeSUT(ScriptedNetworkProvider(.page([.france]), .page([.germany])))
+        let last = try #require(try await refresh(sut).last)
+
+        _ = try await sut.fetchCountry(code: "DEU")
+
+        #expect(await sut.cachedSnapshot() == CachedSnapshot(snapshot: last, isValid: true))
+    }
+
+    /// A list put back in the cache would have its time counted again; one that holds the record already is left alone.
+    @Test func aCountryTheCachedListHoldsAsItIsLeavesTheListsTime() async throws {
+        let cache = StandardCache(policy: TTLPolicy(ttl: 0.1))
+        let sut = makeSUT(ScriptedNetworkProvider(.page([.germany]), .page([.germany])), cache: cache)
+        let last = try #require(try await refresh(sut).last)
+        try await Task.sleep(for: .milliseconds(60))
+
+        _ = try await sut.fetchCountry(code: "DEU")
+        try await Task.sleep(for: .milliseconds(60))
+
+        #expect(await sut.cachedSnapshot() == CachedSnapshot(snapshot: last, isValid: false))
+    }
+
+    @Test func aCountryIsNotWrittenToTheDatabase() async throws {
+        let database = CountriesDatabase.makeProvider(storage: .memory)
+        let sut = makeSUT(ScriptedNetworkProvider(.page([.germany]), .page([Self.renamedGermany])), database: database)
+        let last = try #require(try await refresh(sut).last)
+
+        _ = try await sut.fetchCountry(code: "DEU")
+
+        let relaunched = makeSUT(ScriptedNetworkProvider(), database: database)
+        #expect(await relaunched.cachedSnapshot() == CachedSnapshot(snapshot: last, isValid: false))
+    }
+
+    /// The refresh's list is the newer one: the country fetched meanwhile is not put into it.
+    @Test func aRefreshThatStartsWhileACountryIsFetchedKeepsItsList() async throws {
+        let gate = Gate()
+        let network = ScriptedNetworkProvider(.page([.germany]), .page([Self.renamedGermany]), .page([.germany, .france]))
+        await network.holdRequest(at: 1, with: gate)
+        let sut = makeSUT(network)
+        try await refresh(sut)
+
+        let fetching = Task { try await sut.fetchCountry(code: "DEU") }
+        #expect(await eventually { await network.requests.count == 2 })
+        let last = try #require(try await refresh(sut).last)
+        await gate.open()
+        #expect(try await fetching.value == Self.renamedGermany)
+
+        #expect(await sut.cachedSnapshot() == CachedSnapshot(snapshot: last, isValid: true))
+    }
+
+    @Test func aFailedCountryIsMapped() async {
+        let sut = makeSUT(ScriptedNetworkProvider(.status(401)))
+
+        do {
+            _ = try await sut.fetchCountry(code: "DEU")
+            Issue.record("Expected the request to fail")
+        } catch {
+            #expect((error as? CountriesError)?.reason == .unauthorized)
+        }
+    }
+
     // MARK: - Helpers
+
+    /// Germany as the server might have it a moment after the list was fetched.
+    private static let renamedGermany = Country.fixture("DEU", name: "Deutschland", alpha2Code: "DE", flagEmoji: "🇩🇪")
 
     /// Runs a refresh to its end and gives the list after every page.
     @discardableResult

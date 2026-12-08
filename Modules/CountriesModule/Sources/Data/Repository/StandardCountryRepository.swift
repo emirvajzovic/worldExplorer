@@ -15,6 +15,8 @@ import SwiftData
 /// policy expires it. When the device is offline the database's list goes into
 /// it instead, and is not valid: the network is asked again at the next chance.
 /// When the cache gives nothing, the database's list is what there is to show.
+/// A country fetched on its own takes the place of its record in the cached
+/// list; the database keeps the record of the list's last refresh.
 ///
 /// The repository asks the network and the database itself: its requests are
 /// ``CountriesAPI``, its saved rows ``CountryEntity`` and ``CountryListStampEntity``.
@@ -37,6 +39,10 @@ public actor StandardCountryRepository: CountryRepository {
     /// database is not read again for what is already at hand. Nothing else
     /// writes the list.
     private var saved: CountrySnapshot?
+
+    /// The refreshes started so far. A country fetched while a refresh starts
+    /// is not put into the cached list: the refresh replaces that list.
+    private var refreshCount = 0
 
     public init() {}
 
@@ -91,6 +97,7 @@ public actor StandardCountryRepository: CountryRepository {
         logger.log(.debug, "Refreshing the list from the network")
         let saved = await savedSnapshot()
         var latest = saved
+        refreshCount += 1
         await cache.removeValue(forKey: Self.cacheKey)
 
         do {
@@ -161,6 +168,44 @@ public actor StandardCountryRepository: CountryRepository {
 
         logger.log(.debug, "Search found \(countries.count) countries")
         return countries
+    }
+
+    public func fetchCountry(code: String) async throws -> Country? {
+        let refreshes = refreshCount
+        // A code the server does not know is an empty page, not a failure.
+        guard let country = try await fetchPage(.countryDetails(code: code)).countries.first else {
+            logger.log(.debug, "The server has no country with the code")
+            return nil
+        }
+        logger.log(.debug, "Fetched the country")
+        await putInCachedList(country, unlessRefreshedSince: refreshes)
+        return country
+    }
+}
+
+// MARK: - Cache
+
+private extension StandardCountryRepository {
+    /// Puts the server's newer record of a country in place of the one the
+    /// cached list holds, and puts the list back otherwise as it was: the same
+    /// order, time and source. The cache's policy counts the list's time again
+    /// from then.
+    ///
+    /// Nothing changes when the cache holds no list, when the list does not
+    /// have the country or already holds this record, or when a refresh
+    /// started after `refreshes` were counted.
+    func putInCachedList(_ country: Country, unlessRefreshedSince refreshes: Int) async {
+        guard let cached: CachedCountries = await cache.value(forKey: Self.cacheKey),
+              refreshes == refreshCount,
+              let index = cached.snapshot.countries.firstIndex(where: { $0.code == country.code }),
+              cached.snapshot.countries[index] != country
+        else { return }
+
+        var countries = cached.snapshot.countries
+        countries[index] = country
+        let snapshot = CountrySnapshot(fetchedAt: cached.snapshot.fetchedAt, countries: countries)
+        await cache.insert(CachedCountries(snapshot: snapshot, source: cached.source), forKey: Self.cacheKey)
+        logger.log(.debug, "Put the fetched country in the cached list")
     }
 }
 

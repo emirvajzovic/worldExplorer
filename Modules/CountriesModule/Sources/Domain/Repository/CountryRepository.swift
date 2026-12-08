@@ -12,4 +12,9 @@ public protocol CountryRepository: Sendable {
     /// The server's countries whose name contains the text. Nothing is saved.
     /// Throws a ``CountriesError``, or `CancellationError`.
     func searchCountries(named query: String) async throws -> [Country]
+    /// The server's record of the country with the code; nil when the server
+    /// has none. When the list the cache holds has the country, the record
+    /// takes its place there; the list saved on the device is not changed.
+    /// Throws a ``CountriesError``, or `CancellationError`.
+    func fetchCountry(code: String) async throws -> Country?
 }

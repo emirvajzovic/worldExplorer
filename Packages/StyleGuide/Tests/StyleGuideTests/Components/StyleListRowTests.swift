@@ -84,6 +84,24 @@ struct StyleListRowTests {
     }
 
     @Test
+    func aViewCanLeadTheRowInsteadOfAText() {
+        let plain = ViewProbe.size(StyleListRow(title: Self.title, subtitle: Self.subtitle) {})
+        let led = ViewProbe.size(StyleListRow(leading: { StyleFlag(size: .small) {} }, title: Self.title, subtitle: Self.subtitle) {})
+        #expect(led.width == ViewProbe.width)
+        #expect(ViewProbe.isClose(led.height, max(plain.height, StyleFlagSize.small.frame.height + 2 * Spacing.spacing14)))
+    }
+
+    @Test(arguments: [DynamicTypeSize.accessibility1, .accessibility5])
+    func aLeadingViewMovesAboveTheTitleAtAccessibilityTextSizes(textSize: DynamicTypeSize) {
+        let without = ViewProbe.size(StyleListRow(title: Self.title, subtitle: Self.subtitle) {}, textSize: textSize)
+        let with = ViewProbe.size(
+            StyleListRow(leading: { StyleFlag(size: .small) {} }, title: Self.title, subtitle: Self.subtitle) {},
+            textSize: textSize
+        )
+        #expect(ViewProbe.isClose(with.height, without.height + StyleFlagSize.small.frame.height))
+    }
+
+    @Test
     func localizedMarkLabelDrawsTheSameRow() {
         let resource = LocalizedStringResource("styleListRowTests.favorite", defaultValue: "Favorite")
         let localized = StyleListRow(

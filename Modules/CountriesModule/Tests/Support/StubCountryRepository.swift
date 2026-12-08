@@ -23,6 +23,11 @@ public actor StubCountryRepository: CountryRepository {
     /// The text of every search, in the order they were asked.
     public private(set) var searchQueries: [String] = []
 
+    private var countryResults: [String: [Result<Country?, CountriesError>]] = [:]
+    private var countryGates: [String: Gate] = [:]
+    /// The code of every country asked of the server, in the order they were asked.
+    public private(set) var requestedCodes: [String] = []
+
     /// A list that is not valid is followed by a refresh; a valid one is not.
     public init(cached: CountrySnapshot? = nil, isValid: Bool = false) {
         self.cached = cached
@@ -70,6 +75,17 @@ public actor StubCountryRepository: CountryRepository {
     /// Makes a search for the text wait for the gate before it answers.
     public func holdSearch(_ query: String, with gate: Gate) {
         searchGates[query] = gate
+    }
+
+    /// The answers of `fetchCountry(code:)` for the code, consumed in order;
+    /// the last one repeats. A code that was never set is not on the server.
+    public func setCountry(_ results: Result<Country?, CountriesError>..., for code: String) {
+        countryResults[code] = results
+    }
+
+    /// Makes the server's answer about the code wait for the gate.
+    public func holdCountry(_ code: String, with gate: Gate) {
+        countryGates[code] = gate
     }
 
     public func cachedSnapshot() async -> CachedSnapshot? {
@@ -130,5 +146,21 @@ public actor StubCountryRepository: CountryRepository {
         }
 
         return try result?.get() ?? []
+    }
+
+    public func fetchCountry(code: String) async throws -> Country? {
+        requestedCodes.append(code)
+        let results = countryResults[code] ?? []
+        let result = results.first
+        if results.count > 1 {
+            countryResults[code]?.removeFirst()
+        }
+        if let gate = countryGates[code] {
+            await gate.wait()
+        }
+        // As the network does: a request that was given up ends in cancellation.
+        try Task.checkCancellation()
+
+        return try result?.get() ?? nil
     }
 }

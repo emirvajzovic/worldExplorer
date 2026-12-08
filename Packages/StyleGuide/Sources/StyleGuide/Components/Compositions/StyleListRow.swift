@@ -25,8 +25,9 @@ public struct StyleListRowAccessory {
     }
 }
 
-/// A row that leads somewhere: a short leading text such as a flag, a title,
-/// a subtitle, an optional mark and a chevron. The whole row is one button.
+/// A row that leads somewhere: a leading text or picture such as a flag, a
+/// title, a subtitle, an optional mark and a chevron. The whole row is one
+/// button.
 ///
 /// ```swift
 /// StyleListRow(leading: country.flag, title: country.name, subtitle: country.region) {
@@ -38,31 +39,44 @@ public struct StyleListRowAccessory {
 ///     subtitle: "Europe",
 ///     accessory: StyleListRowAccessory(icon: .starFilled, color: .favorite, accessibilityLabel: .rowFavorite)
 /// ) { … }
+/// StyleListRow(leading: { StyleFlag(size: .small) { flagImage } }, title: "Austria") { … }
 /// ```
 ///
-/// The texts are data and are shown exactly as given. The leading text is
+/// The texts are data and are shown exactly as given. What leads the row is
 /// decoration — the title beside it says the same — and is hidden from
-/// VoiceOver, as is the chevron.
+/// VoiceOver, as is the chevron. A picture that leads the row brings its own
+/// size.
 ///
-/// At the accessibility text sizes the leading text and the mark move above
+/// At the accessibility text sizes what leads the row and the mark move above
 /// the title, so the title has the full width and wraps instead of being cut
 /// off.
 ///
 /// The row draws no background: put it on a card with `cardRow(_:)`.
-public struct StyleListRow: View {
+public struct StyleListRow<Leading: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private let leading: String?
+    private let leading: Leading?
     private let title: String
     private let subtitle: String?
     private let accessory: StyleListRowAccessory?
     private let action: () -> Void
 
+    /// A row led by a view of the caller's, such as the picture of a flag.
     public init(
-        leading: String? = nil,
+        @ViewBuilder leading: () -> Leading,
         title: String,
         subtitle: String? = nil,
         accessory: StyleListRowAccessory? = nil,
+        action: @escaping () -> Void
+    ) {
+        self.init(leading: leading(), title: title, subtitle: subtitle, accessory: accessory, action: action)
+    }
+
+    private init(
+        leading: Leading?,
+        title: String,
+        subtitle: String?,
+        accessory: StyleListRowAccessory?,
         action: @escaping () -> Void
     ) {
         self.leading = leading
@@ -102,7 +116,7 @@ public struct StyleListRow: View {
     @ViewBuilder
     private var leadingText: some View {
         if let leading {
-            StyleLabel(leading, typography: .titleLarge)
+            leading
                 .accessibilityHidden(true)
         }
     }
@@ -125,6 +139,25 @@ public struct StyleListRow: View {
                 .foregroundStyle(accessory.color.color)
                 .accessibilityLabel(accessory.label.text)
         }
+    }
+}
+
+public extension StyleListRow where Leading == StyleLabel {
+    /// A row led by a short text, such as the emoji of a flag, or by nothing.
+    init(
+        leading: String? = nil,
+        title: String,
+        subtitle: String? = nil,
+        accessory: StyleListRowAccessory? = nil,
+        action: @escaping () -> Void
+    ) {
+        self.init(
+            leading: leading.map { StyleLabel($0, typography: .titleLarge) },
+            title: title,
+            subtitle: subtitle,
+            accessory: accessory,
+            action: action
+        )
     }
 }
 

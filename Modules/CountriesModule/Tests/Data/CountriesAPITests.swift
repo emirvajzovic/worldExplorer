@@ -47,4 +47,21 @@ struct CountriesAPITests {
             "response_fields": CountriesAPI.projection,
         ])
     }
+
+    // MARK: - One country
+
+    @Test func aCountryIsReadByItsThreeLetterCode() {
+        let request = CountriesAPI.countryDetails(code: "DEU")
+
+        #expect(request.path == "countries/v5/codes.alpha_3/DEU")
+        #expect(request.method == .get)
+        #expect(request.headers.isEmpty)
+        #expect(request.body == nil)
+    }
+
+    @Test func aCountryIsAskedForWithTheProjectionAndNoPaging() {
+        #expect(CountriesAPI.countryDetails(code: "DEU").queryParameters == [
+            "response_fields": CountriesAPI.projection,
+        ])
+    }
 }

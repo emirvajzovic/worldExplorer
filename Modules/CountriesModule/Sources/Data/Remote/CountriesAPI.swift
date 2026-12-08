@@ -9,6 +9,9 @@ enum CountriesAPI: NetworkRequest, Equatable {
     /// The page, starting after `offset` countries, of the countries whose
     /// common name contains the text.
     case searchCountries(query: String, offset: Int)
+    /// The country with the three-letter code. The answer is a page like the
+    /// others, which holds no country when the server has none with the code.
+    case countryDetails(code: String)
 
     /// The largest page the API gives.
     static let pageSize = 100
@@ -31,6 +34,8 @@ enum CountriesAPI: NetworkRequest, Equatable {
             // aggregate also matches the alternate and native names, which
             // finds countries whose shown name does not hold the text.
             "\(Self.collection)/names.common"
+        case let .countryDetails(code):
+            "\(Self.collection)/codes.alpha_3/\(code)"
         }
     }
 
@@ -43,25 +48,26 @@ enum CountriesAPI: NetworkRequest, Equatable {
     }
 
     var queryParameters: [String: String] {
-        var parameters = [
-            "limit": String(Self.pageSize),
-            "offset": String(offset),
-            "response_fields": Self.projection,
-        ]
-        if case let .searchCountries(query, _) = self {
-            parameters["q"] = query
+        switch self {
+        case let .fetchCountries(offset):
+            Self.page(at: offset)
+        case let .searchCountries(query, offset):
+            Self.page(at: offset).merging(["q": query]) { current, _ in current }
+        case .countryDetails:
+            ["response_fields": Self.projection]
         }
-        return parameters
     }
 
     var body: Data? {
         nil
     }
 
-    private var offset: Int {
-        switch self {
-        case let .fetchCountries(offset), let .searchCountries(_, offset):
-            offset
-        }
+    /// The query of one page of a list: its size, where it starts, the fields.
+    private static func page(at offset: Int) -> [String: String] {
+        [
+            "limit": String(pageSize),
+            "offset": String(offset),
+            "response_fields": projection,
+        ]
     }
 }

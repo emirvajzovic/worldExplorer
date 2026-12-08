@@ -23,10 +23,16 @@ public enum TestDependencies {
         let searchCountries = StandardSearchCountriesUseCase()
         let fetchFavorites = StandardFetchFavoritesUseCase()
         let observeConnectivity = StandardObserveConnectivityUseCase()
+        let fetchCountryDetails = StandardFetchCountryDetailsUseCase()
+        let addToFavorites = StandardAddToFavoritesUseCase()
+        let removeFromFavorites = StandardRemoveFromFavoritesUseCase()
         container.register(as: (any FetchCountriesUseCase).self, override: true) { fetchCountries }
         container.register(as: (any SearchCountriesUseCase).self, override: true) { searchCountries }
         container.register(as: (any FetchFavoritesUseCase).self, override: true) { fetchFavorites }
         container.register(as: (any ObserveConnectivityUseCase).self, override: true) { observeConnectivity }
+        container.register(as: (any FetchCountryDetailsUseCase).self, override: true) { fetchCountryDetails }
+        container.register(as: (any AddToFavoritesUseCase).self, override: true) { addToFavorites }
+        container.register(as: (any RemoveFromFavoritesUseCase).self, override: true) { removeFromFavorites }
     }
 
     /// Registers the logger everything in the feature writes to. Without a

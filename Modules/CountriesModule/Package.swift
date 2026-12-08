@@ -22,6 +22,7 @@ let package = Package(
         .package(path: "../../Packages/Logger"),
         .package(path: "../../Packages/MVVM"),
         .package(path: "../../Packages/Networking"),
+        .package(path: "../../Packages/RemoteImage"),
         .package(path: "../../Packages/StyleGuide"),
     ],
     targets: [
@@ -55,6 +56,7 @@ let package = Package(
                 .product(name: "DI", package: "DI"),
                 .product(name: "Logger", package: "Logger"),
                 .product(name: "MVVM", package: "MVVM"),
+                .product(name: "RemoteImage", package: "RemoteImage"),
                 .product(name: "StyleGuide", package: "StyleGuide"),
             ],
             path: "Sources/UI",

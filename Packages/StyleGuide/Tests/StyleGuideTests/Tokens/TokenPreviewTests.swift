@@ -15,6 +15,7 @@
             case styleActionButton, styleFilterChip, styleTag, styleCircularButton, styleIconBadge
             case styleSectionHeader, styleBanner
             case styleStateView, styleListRow
+            case styleFlowLayout, styleStatTile, styleDetailHeader, styleFlag
             case glass
 
             @MainActor var view: AnyView {
@@ -34,6 +35,10 @@
                 case .styleBanner: AnyView(StyleBannerPreview())
                 case .styleStateView: AnyView(StyleStateViewPreview())
                 case .styleListRow: AnyView(StyleListRowPreview())
+                case .styleFlowLayout: AnyView(StyleFlowLayoutPreview())
+                case .styleStatTile: AnyView(StyleStatTilePreview())
+                case .styleDetailHeader: AnyView(StyleDetailHeaderPreview())
+                case .styleFlag: AnyView(StyleFlagPreview())
                 case .glass: AnyView(GlassPreview())
                 }
             }

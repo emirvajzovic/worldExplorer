@@ -14,4 +14,12 @@ public actor StubFavoritesRepository: FavoritesRepository {
     public func favoriteCodes() async -> Set<String> {
         codes
     }
+
+    public func addFavorite(code: String) async {
+        codes.insert(code)
+    }
+
+    public func removeFavorite(code: String) async {
+        codes.remove(code)
+    }
 }
