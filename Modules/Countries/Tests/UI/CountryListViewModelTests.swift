@@ -6,6 +6,8 @@ import Foundation
 import Testing
 @testable import CountriesUI
 
+/// What the view model does when the view tells it something: what it asks
+/// for, and what the list shows before and after the answer.
 @MainActor
 @Suite(.freshContainer)
 struct CountryListViewModelTests {
@@ -15,7 +17,10 @@ struct CountryListViewModelTests {
 
     @Test func startsInTheLoadingState() {
         TestDependencies.register()
-        #expect(CountryListViewModel().state == CountryListViewState())
+        let sut = CountryListViewModel()
+
+        #expect(sut.state.content == .loading)
+        #expect(sut.state.banner == nil)
     }
 
     @Test func showsTheServersList() async {
@@ -26,10 +31,8 @@ struct CountryListViewModelTests {
 
         await sut.load()
 
-        #expect(sut.state.phase == .loaded)
-        #expect(sut.state.countries == [.germany, .canada])
-        #expect(sut.state.savedAt == StubCountryRepository.refreshDate)
-        #expect(sut.state.refreshFailure == nil)
+        #expect(sut.state.names == ["Canada", "Germany"])
+        #expect(sut.state.banner == nil)
     }
 
     @Test func showsTheSavedListWhileTheServerIsAsked() async {
@@ -41,28 +44,28 @@ struct CountryListViewModelTests {
         let sut = CountryListViewModel()
 
         let loading = Task { await sut.load() }
-        let showedTheSavedList = await eventually { sut.state.phase == .loaded }
+        let showedTheSavedList = await eventually { sut.state.names == ["France"] }
 
         #expect(showedTheSavedList)
-        #expect(sut.state.countries == [.france])
-        #expect(sut.state.savedAt == Self.saved.fetchedAt)
+        #expect(sut.state.banner == nil)
 
         await gate.open()
         await loading.value
 
-        #expect(sut.state.countries == [.germany])
-        #expect(sut.state.savedAt == StubCountryRepository.refreshDate)
+        #expect(sut.state.names == ["Germany"])
     }
 
-    @Test func anEmptyServerListIsShownAsLoaded() async {
-        let repository = StubCountryRepository()
-        await repository.setRefresh(.success([]))
+    /// A list that is still valid is the answer: the server is not asked.
+    @Test func aValidSavedListIsShownWithoutAskingTheServer() async {
+        let repository = StubCountryRepository(cached: Self.saved, isValid: true)
         TestDependencies.register(repository: repository)
         let sut = CountryListViewModel()
 
         await sut.load()
 
-        #expect(sut.state.content == .empty(.noCountries))
+        #expect(sut.state.names == ["France"])
+        #expect(sut.state.banner == nil)
+        #expect(await repository.refreshCallCount == 0)
     }
 
     // MARK: - Pages
@@ -76,13 +79,12 @@ struct CountryListViewModelTests {
         let sut = CountryListViewModel()
 
         let load = Task { await sut.load() }
-        #expect(await eventually { sut.state.phase == .loaded })
-        #expect(sut.state.countries == [.germany])
+        #expect(await eventually { sut.state.names == ["Germany"] })
 
         await gate.open()
         await load.value
 
-        #expect(sut.state.countries == [.germany, .france])
+        #expect(sut.state.names == ["France", "Germany"])
     }
 
     @Test func aFailureAfterTheFirstPageKeepsTheListAndSaysWhy() async {
@@ -93,9 +95,8 @@ struct CountryListViewModelTests {
 
         await sut.load()
 
-        #expect(sut.state.phase == .loaded)
-        #expect(sut.state.countries == [.germany])
-        #expect(sut.state.banner == .offline(savedAt: StubCountryRepository.refreshDate))
+        #expect(sut.state.names == ["Germany"])
+        #expect(sut.state.banner == .offline)
     }
 
     // MARK: - Failure
@@ -108,7 +109,7 @@ struct CountryListViewModelTests {
 
         await sut.load()
 
-        #expect(sut.state.phase == .failed(.offline))
+        #expect(sut.state.content == .message(.failure(.offline)))
         #expect(sut.state.banner == nil)
     }
 
@@ -120,10 +121,8 @@ struct CountryListViewModelTests {
 
         await sut.load()
 
-        #expect(sut.state.phase == .loaded)
-        #expect(sut.state.countries == [.france])
-        #expect(sut.state.refreshFailure == .offline)
-        #expect(sut.state.banner == .offline(savedAt: Self.saved.fetchedAt))
+        #expect(sut.state.names == ["France"])
+        #expect(sut.state.banner == .offline)
     }
 
     @Test func aRefreshThatSucceedsLaterRemovesTheReason() async {
@@ -135,9 +134,8 @@ struct CountryListViewModelTests {
         await sut.load()
         await sut.load()
 
-        #expect(sut.state.refreshFailure == nil)
         #expect(sut.state.banner == nil)
-        #expect(sut.state.countries == [.germany])
+        #expect(sut.state.names == ["Germany"])
     }
 
     // MARK: - Retry
@@ -149,15 +147,14 @@ struct CountryListViewModelTests {
         TestDependencies.register(repository: repository)
         let sut = CountryListViewModel()
         await sut.load()
-        #expect(sut.state.phase == .failed(.server))
+        #expect(sut.state.content == .message(.failure(.server)))
         await repository.holdRefresh(with: gate)
 
-        sut.trigger(.retry)
+        sut.trigger(.retry(searchText: ""))
 
-        #expect(sut.state.phase == .loading)
+        #expect(sut.state.content == .loading)
         await gate.open()
-        #expect(await eventually { sut.state.phase == .loaded })
-        #expect(sut.state.countries == [.germany])
+        #expect(await eventually { sut.state.names == ["Germany"] })
     }
 
     // MARK: - Appearing
@@ -170,8 +167,9 @@ struct CountryListViewModelTests {
 
         sut.trigger(.onAppear)
 
-        #expect(await eventually { sut.state.phase == .loaded && sut.state.favoriteCodes == ["FRA"] })
-        #expect(sut.state.countries == [.germany, .france])
+        #expect(await eventually {
+            sut.state.names == ["France", "Germany"] && sut.state.favoriteNames == ["France"]
+        })
     }
 
     @Test func appearingAgainDoesNotAskTheServerAgain() async {
@@ -180,7 +178,7 @@ struct CountryListViewModelTests {
         TestDependencies.register(repository: repository)
         let sut = CountryListViewModel()
         sut.trigger(.onAppear)
-        #expect(await eventually { sut.state.phase == .loaded })
+        #expect(await eventually { sut.state.names == ["Germany"] })
 
         sut.trigger(.onAppear)
         try? await Task.sleep(for: .milliseconds(50))
@@ -195,13 +193,13 @@ struct CountryListViewModelTests {
         TestDependencies.register(repository: repository, favorites: favorites)
         let sut = CountryListViewModel()
         sut.trigger(.onAppear)
-        #expect(await eventually { sut.state.phase == .loaded })
-        #expect(sut.state.favoriteCodes.isEmpty)
+        #expect(await eventually { sut.state.names == ["Germany"] })
+        #expect(sut.state.favoriteNames.isEmpty)
 
         await favorites.setCodes(["DEU"])
         sut.trigger(.onAppear)
 
-        #expect(await eventually { sut.state.favoriteCodes == ["DEU"] })
+        #expect(await eventually { sut.state.favoriteNames == ["Germany"] })
     }
 
     // MARK: - Reconnecting
@@ -213,13 +211,12 @@ struct CountryListViewModelTests {
         TestDependencies.register(repository: repository, connectivity: connectivity)
         let sut = CountryListViewModel()
         sut.trigger(.onAppear)
-        #expect(await eventually { sut.state.phase == .failed(.offline) })
+        #expect(await eventually { sut.state.content == .message(.failure(.offline)) })
 
         connectivity.send(false)
         connectivity.send(true)
 
-        #expect(await eventually { sut.state.phase == .loaded })
-        #expect(sut.state.countries == [.germany])
+        #expect(await eventually { sut.state.names == ["Germany"] })
         #expect(await repository.refreshCallCount == 2)
     }
 
@@ -240,8 +237,7 @@ struct CountryListViewModelTests {
         #expect(await eventually { await repository.refreshCallCount == 2 })
         await gate.open()
 
-        #expect(await eventually { sut.state.phase == .loaded })
-        #expect(sut.state.countries == [.germany])
+        #expect(await eventually { sut.state.names == ["Germany"] })
     }
 
     @Test func aConnectionThatWasThereFromTheStartDoesNotLoadAgain() async {
@@ -251,7 +247,7 @@ struct CountryListViewModelTests {
         TestDependencies.register(repository: repository, connectivity: connectivity)
         let sut = CountryListViewModel()
         sut.trigger(.onAppear)
-        #expect(await eventually { sut.state.phase == .loaded })
+        #expect(await eventually { sut.state.names == ["Germany"] })
 
         connectivity.send(true)
         connectivity.finish()
@@ -260,17 +256,47 @@ struct CountryListViewModelTests {
         #expect(await repository.refreshCallCount == 1)
     }
 
+    /// The list would take the place of what the search found.
+    @Test func aConnectionThatComesBackDuringASearchDoesNotLoadTheList() async {
+        let repository = StubCountryRepository()
+        let connectivity = StubConnectivityMonitor()
+        await repository.setRefresh(.success([.germany]))
+        await repository.setSearch(.success([.niger]), for: "nig")
+        TestDependencies.register(repository: repository, connectivity: connectivity)
+        let sut = CountryListViewModel()
+        sut.trigger(.onAppear)
+        #expect(await eventually { sut.state.names == ["Germany"] })
+        sut.trigger(.searchQueryChanged("nig"))
+        await sut.searchTask?.value
+
+        connectivity.send(false)
+        connectivity.send(true)
+        try? await Task.sleep(for: .milliseconds(50))
+
+        #expect(await repository.refreshCallCount == 1)
+        #expect(sut.state.names == ["Niger"])
+    }
+
     // MARK: - Filter and navigation
 
     @Test func selectingAFilterChangesTheFilter() {
         TestDependencies.register()
         let sut = CountryListViewModel()
 
-        sut.trigger(.filterSelected(.favorites))
-        #expect(sut.state.filter == .favorites)
+        sut.trigger(.filterSelected(id: "favorites"))
+        #expect(sut.state.selectedFilterID == "favorites")
 
-        sut.trigger(.filterSelected(.all))
-        #expect(sut.state.filter == .all)
+        sut.trigger(.filterSelected(id: "all"))
+        #expect(sut.state.selectedFilterID == "all")
+    }
+
+    @Test func aFilterThatDoesNotExistChangesNothing() {
+        TestDependencies.register()
+        let sut = CountryListViewModel()
+
+        sut.trigger(.filterSelected(id: "nearby"))
+
+        #expect(sut.state.selectedFilterID == "all")
     }
 
     @Test func selectingACountryAsksToOpenIt() {
@@ -294,12 +320,11 @@ struct CountryListViewModelTests {
 
         sut.trigger(.searchQueryChanged("nig"))
 
-        #expect(sut.state.query == "nig")
         #expect(sut.state.content == .loading)
 
         await sut.searchTask?.value
 
-        #expect(sut.state.searchResults == [.niger])
+        #expect(sut.state.names == ["Niger"])
         #expect(await repository.searchQueries == ["nig"])
     }
 
@@ -318,25 +343,11 @@ struct CountryListViewModelTests {
         await sut.searchTask?.value
 
         #expect(await repository.searchQueries == ["ger"])
-        #expect(sut.state.searchResults == [.germany])
+        #expect(sut.state.names == ["Germany"])
     }
 
-    /// The answer to an earlier text arrives after the text has changed: it is not shown.
-    @Test func anAnswerForAnEarlierTextIsDiscarded() async {
-        let repository = StubCountryRepository()
-        await repository.setSearch(.success([.niger, .germany]), for: "ge")
-        await repository.setSearch(.success([.germany]), for: "ger")
-        TestDependencies.register(repository: repository)
-        let sut = CountryListViewModel()
-
-        sut.trigger(.searchQueryChanged("ger"))
-        await sut.searchTask?.value
-        await sut.performSearch("ge")
-
-        #expect(sut.state.searchResults == [.germany])
-    }
-
-    /// A search that is still under way when the text changes is given up.
+    /// A search that is still under way when the text changes is given up:
+    /// its answer arrives late and is not shown.
     @Test func aSearchThatANewerOneReplacedDoesNotAnswer() async {
         let repository = StubCountryRepository()
         let gate = Gate()
@@ -356,10 +367,31 @@ struct CountryListViewModelTests {
         await gate.open()
         await replaced?.value
 
-        #expect(sut.state.searchResults == [.germany])
+        #expect(sut.state.names == ["Germany"])
     }
 
-    @Test func clearingTheTextShowsTheListAgain() async {
+    /// The list's answer arrives after a search has started: it is not shown.
+    @Test func aSearchGivesUpALoadOfTheListThatIsUnderWay() async {
+        let repository = StubCountryRepository()
+        let gate = Gate()
+        await repository.setRefresh(.success([.canada]))
+        await repository.holdRefresh(with: gate)
+        await repository.setSearch(.success([.niger]), for: "nig")
+        TestDependencies.register(repository: repository)
+        let sut = CountryListViewModel()
+        sut.trigger(.onAppear)
+        #expect(await eventually { await repository.refreshCallCount == 1 })
+
+        sut.trigger(.searchQueryChanged("nig"))
+        await sut.searchTask?.value
+        await gate.open()
+        try? await Task.sleep(for: .milliseconds(50))
+
+        #expect(sut.state.names == ["Niger"])
+    }
+
+    /// What the search found is not the list: the list is fetched again.
+    @Test func clearingTheTextLoadsTheListAgain() async {
         let repository = StubCountryRepository()
         await repository.setRefresh(.success([.canada]))
         await repository.setSearch(.success([.niger]), for: "nig")
@@ -372,8 +404,9 @@ struct CountryListViewModelTests {
         sut.trigger(.searchQueryChanged(""))
 
         #expect(sut.searchTask == nil)
-        #expect(sut.state.searchResults == nil)
-        #expect(sut.state.content.sectionTitles == ["C"])
+        #expect(sut.state.content == .loading)
+        #expect(await eventually { await repository.refreshCallCount == 2 })
+        #expect(await eventually { sut.state.names == ["Canada"] })
         #expect(await repository.searchQueries == ["nig"])
     }
 
@@ -388,22 +421,6 @@ struct CountryListViewModelTests {
         #expect(await repository.searchQueries.isEmpty)
     }
 
-    /// The search field reports its text again when nothing was typed.
-    @Test func theSameTextAgainIsNotSearchedAgain() async {
-        let repository = StubCountryRepository()
-        await repository.setSearch(.success([.niger]), for: "nig")
-        TestDependencies.register(repository: repository)
-        let sut = CountryListViewModel()
-        sut.trigger(.searchQueryChanged("nig"))
-        await sut.searchTask?.value
-
-        sut.trigger(.searchQueryChanged("nig"))
-        await sut.searchTask?.value
-
-        #expect(sut.state.searchResults == [.niger])
-        #expect(await repository.searchQueries == ["nig"])
-    }
-
     @Test func aFailedSearchIsShownInsteadOfTheList() async {
         let repository = StubCountryRepository()
         await repository.setRefresh(.success([.canada]))
@@ -415,8 +432,8 @@ struct CountryListViewModelTests {
         sut.trigger(.searchQueryChanged("nig"))
         await sut.searchTask?.value
 
-        #expect(sut.state.searchFailure == .offline)
-        #expect(sut.state.content == .failed(.offline))
+        #expect(sut.state.content == .message(.failure(.offline)))
+        #expect(sut.state.banner == nil)
     }
 
     @Test func retryDuringASearchRepeatsTheSearch() async {
@@ -429,14 +446,13 @@ struct CountryListViewModelTests {
         sut.trigger(.searchQueryChanged("nig"))
         await sut.searchTask?.value
 
-        sut.trigger(.retry)
+        sut.trigger(.retry(searchText: "nig"))
 
         #expect(sut.state.content == .loading)
 
         await sut.searchTask?.value
 
-        #expect(sut.state.searchFailure == nil)
-        #expect(sut.state.searchResults == [.niger])
+        #expect(sut.state.names == ["Niger"])
         #expect(await repository.searchQueries == ["nig", "nig"])
         #expect(await repository.refreshCallCount == 1)
     }

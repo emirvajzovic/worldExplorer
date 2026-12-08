@@ -22,10 +22,10 @@ struct CountriesCatalogTests {
         #expect(String(localized: .searchPrompt) == "Search by country name")
     }
 
-    @Test func theBannersSayWhenTheListWasSaved() {
-        #expect(String(localized: .bannerOfflineMessage("today at 09:41"))
-            == "Showing countries saved today at 09:41. They refresh on their own when you reconnect.")
-        #expect(String(localized: .bannerRefreshFailedMessage("today at 09:41"))
-            == "Showing countries saved today at 09:41.")
+    @Test func theBannersSayThatTheListIsASavedOne() {
+        #expect(String(localized: .bannerOfflineMessage)
+            == "Showing saved countries. They refresh on their own when you reconnect.")
+        #expect(String(localized: .bannerRefreshFailedTitle) == "Can’t refresh countries")
+        #expect(String(localized: .bannerRefreshFailedMessage) == "Showing saved countries.")
     }
 }

@@ -5,25 +5,25 @@ import SwiftUI
 /// optionally a line of technical detail and one thing to do about it.
 struct CountriesStateView: View {
     struct Action {
-        let title: LocalizedStringResource
+        let title: String
         let handler: () -> Void
 
-        init(title: LocalizedStringResource, handler: @escaping () -> Void) {
+        init(title: String, handler: @escaping () -> Void) {
             self.title = title
             self.handler = handler
         }
     }
 
     private let icon: Icon
-    private let title: LocalizedStringResource
-    private let message: LocalizedStringResource
+    private let title: String
+    private let message: String
     private let detail: String?
     private let action: Action?
 
     init(
         icon: Icon,
-        title: LocalizedStringResource,
-        message: LocalizedStringResource,
+        title: String,
+        message: String,
         detail: String? = nil,
         action: Action? = nil
     ) {

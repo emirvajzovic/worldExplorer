@@ -26,13 +26,13 @@
       }
     },
     "bannerOfflineMessage" : {
-      "comment" : "Message of the offline banner. The placeholder is when the list was saved, written to stand inside a sentence, for example “today at 09:41”.",
+      "comment" : "Message of the offline banner.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Showing countries saved %@. They refresh on their own when you reconnect."
+            "value" : "Showing saved countries. They refresh on their own when you reconnect."
           }
         }
       }
@@ -50,13 +50,13 @@
       }
     },
     "bannerRefreshFailedMessage" : {
-      "comment" : "Message of the banner shown when the list could not be refreshed. The placeholder is when the list was saved, written to stand inside a sentence, for example “today at 09:41”.",
+      "comment" : "Message of the banner shown when the list could not be refreshed.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Showing countries saved %@."
+            "value" : "Showing saved countries."
           }
         }
       }
