@@ -6,6 +6,8 @@ import Foundation
 /// `Config/Info.plist`. Without one the app uses the service's public demo
 /// key, which answers every request with one sample country.
 public struct AppConfiguration: Equatable, Sendable {
+    /// Where the REST Countries API lives. Every request's path starts here.
+    static let apiBaseURL = URL(string: "https://api.restcountries.com")
     /// The public demo key of the REST Countries API.
     static let demoAPIKey = "rc_live_demo"
     /// The Info.plist entry the build writes the key into.

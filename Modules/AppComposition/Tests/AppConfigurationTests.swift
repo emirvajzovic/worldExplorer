@@ -2,6 +2,10 @@ import Testing
 @testable import AppComposition
 
 struct AppConfigurationTests {
+    @Test func theBaseURLIsTheHostOfTheAPI() {
+        #expect(AppConfiguration.apiBaseURL?.absoluteString == "https://api.restcountries.com")
+    }
+
     @Test func aConfiguredKeyIsUsed() {
         let configuration = AppConfiguration(configuredAPIKey: "rc_live_abc")
 

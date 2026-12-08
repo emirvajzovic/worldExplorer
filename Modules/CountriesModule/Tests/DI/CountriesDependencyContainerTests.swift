@@ -40,11 +40,9 @@ struct CountriesDependencyContainerTests {
         let container = DIContainer.shared
         CountriesDependencyContainer.register(in: container, isDemoMode: false)
 
-        #expect(container.resolve((any CountriesService).self) is RESTCountriesService)
         #expect(container.resolve((any CountryRepository).self) is StandardCountryRepository)
         #expect(container.resolve((any FavoritesRepository).self) is StandardFavoritesRepository)
         #expect(container.resolve((any ConnectivityMonitoring).self) is NetworkPathConnectivityMonitor)
-        #expect(container.resolve((any CountriesStore).self) is SwiftDataCountriesStore)
         #expect(container.isRegistered((any Cache).self, name: CountriesCacheName.snapshot))
         #expect(container.isRegistered((any DatabaseProvider).self, name: CountriesDatabase.name))
         #expect(container.isRegistered((any Cache).self, name: CountriesCacheName.favorites))
@@ -84,15 +82,18 @@ struct CountriesDependencyContainerTests {
 }
 
 private struct OnePageNetworkProvider: NetworkProvider {
-    func get(url _: String, headers _: [String: String]?, queryParameters _: [String: String]?) async throws -> Data {
-        Data(#"{"data":{"objects":[{"names":{"common":"Canada"},"codes":{"alpha_2":"CA","alpha_3":"CAN"}}],"meta":{"more":false}}}"#.utf8)
-    }
+    private static let page =
+        #"{"data":{"objects":[{"names":{"common":"Canada"},"codes":{"alpha_2":"CA","alpha_3":"CAN"}}],"meta":{"more":false}}}"#
 
     func request<T: Decodable & Sendable>(_: any NetworkRequest) async throws -> T {
-        throw URLError(.unsupportedURL)
+        try JSONDecoder().decode(T.self, from: Data(Self.page.utf8))
     }
 
     func request(_: any NetworkRequest) async throws {
+        throw URLError(.unsupportedURL)
+    }
+
+    func get(url _: String, headers _: [String: String]?, queryParameters _: [String: String]?) async throws -> Data {
         throw URLError(.unsupportedURL)
     }
 }

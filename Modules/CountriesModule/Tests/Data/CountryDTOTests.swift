@@ -34,6 +34,28 @@ struct CountryDTOTests {
         #expect(throws: (any Error).self) { try decode(body) }
     }
 
+    // MARK: - The page the app works with
+
+    @Test func aPageGivesItsCountriesAndWhetherTheServerHasMore() throws {
+        let page = try decode(Self.page(objects: [Self.afghanistan, Self.canada], more: true)).toPage()
+
+        #expect(page.countries.map(\.code) == ["AFG", "CAN"])
+        #expect(page.hasMore)
+    }
+
+    @Test func aRecordThatIsNotACountryIsLeftOutOfThePage() throws {
+        let page = try decode(Self.page(objects: [#"{"names":{"common":"No code"}}"#, Self.canada], more: false)).toPage()
+
+        #expect(page.countries.map(\.code) == ["CAN"])
+        #expect(!page.hasMore)
+    }
+
+    @Test func anEmptyPageIsTheLastEvenIfTheServerSaysMore() throws {
+        let page = try decode(Self.page(objects: [], more: true)).toPage()
+
+        #expect(page == CountriesPage(countries: [], hasMore: false))
+    }
+
     // MARK: - Country
 
     @Test func mapsEveryFieldTheAppReads() throws {

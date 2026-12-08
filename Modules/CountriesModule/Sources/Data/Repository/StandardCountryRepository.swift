@@ -1,7 +1,10 @@
 import Cache
 import CountriesDomain
+import Database
 import DI
 import Foundation
+import Networking
+import SwiftData
 
 /// The countries: the list on the server, the list saved in the database and
 /// the one of them the cache holds.
@@ -11,12 +14,20 @@ import Foundation
 /// policy expires it. When the device is offline the database's list goes into
 /// it instead, and is not valid: the network is asked again at the next chance.
 /// When the cache gives nothing, the database's list is what there is to show.
+///
+/// The repository asks the network and the database itself: its requests are
+/// ``CountriesAPI``, its saved rows ``CountryEntity`` and ``CountryListStampEntity``.
 public actor StandardCountryRepository: CountryRepository {
     static let cacheKey = "snapshot"
 
-    @Injected private var service: any CountriesService
-    @Injected private var store: any CountriesStore
-    @Injected(name: CountriesCacheName.snapshot) private var cache: any Cache
+    @Injected
+    private var network: any NetworkProvider
+    
+    @Injected(name: CountriesDatabase.name)
+    private var database: any DatabaseProvider
+    
+    @Injected(name: CountriesCacheName.snapshot)
+    private var cache: any Cache
 
     /// The saved list as this repository last read or wrote it, so the
     /// database is not read again for what is already at hand. Nothing else
@@ -35,12 +46,12 @@ public actor StandardCountryRepository: CountryRepository {
 
     private func savedSnapshot() async -> CountrySnapshot? {
         if let saved { return saved }
-        saved = await store.savedSnapshot()
+        saved = await readSnapshot()
         return saved
     }
 
     private func save(_ snapshot: CountrySnapshot) async {
-        await store.save(snapshot)
+        await write(snapshot)
         saved = snapshot
     }
 
@@ -84,7 +95,7 @@ public actor StandardCountryRepository: CountryRepository {
             var hasMore = true
 
             while hasMore {
-                let page = try await service.fetchCountriesPage(offset: offset)
+                let page = try await fetchCountriesPage(offset: offset)
                 try Task.checkCancellation()
 
                 for country in page.countries {
@@ -124,6 +135,87 @@ public actor StandardCountryRepository: CountryRepository {
     }
 
     public func searchCountries(named query: String) async throws -> [Country] {
-        try await service.searchCountries(named: query)
+        var countries: [Country] = []
+        var offset = 0
+        var hasMore = true
+
+        while hasMore {
+            let page = try await fetchPage(.searchCountries(query: query, offset: offset))
+            countries += page.countries
+            offset += CountriesAPI.pageSize
+            hasMore = page.hasMore
+        }
+
+        return countries
+    }
+}
+
+// MARK: - Network
+
+private extension StandardCountryRepository {
+    /// The page of the server's list that starts after `offset` countries.
+    ///
+    /// - Throws: ``CountriesError``, or `CancellationError` when the task was cancelled.
+    func fetchCountriesPage(offset: Int) async throws -> CountriesPage {
+        try await fetchPage(.fetchCountries(offset: offset))
+    }
+
+    /// One page of a request that answers with countries.
+    func fetchPage(_ request: CountriesAPI) async throws -> CountriesPage {
+        do {
+            let page: CountryPageDTO = try await network.request(request)
+            return page.toPage()
+        } catch {
+            throw CountriesErrorMapper.map(error)
+        }
+    }
+}
+
+// MARK: - Database
+
+private extension StandardCountryRepository {
+    /// The list in the database; nil when nothing was saved, or it cannot be read.
+    func readSnapshot() async -> CountrySnapshot? {
+        try? await database.read { context -> CountrySnapshot? in
+            guard let stamp = try context.fetch(FetchDescriptor<CountryListStampEntity>()).first else { return nil }
+
+            let inOrder = FetchDescriptor<CountryEntity>(sortBy: [SortDescriptor(\.sortIndex)])
+            let countries = try context.fetch(inOrder).map { $0.toDomain() }
+            return CountrySnapshot(fetchedAt: stamp.fetchedAt, countries: countries)
+        }
+    }
+
+    /// Makes the list in the database this one: its countries in its order, and
+    /// its time. A list that cannot be written is not saved; what was saved
+    /// before stays.
+    func write(_ snapshot: CountrySnapshot) async {
+        _ = try? await database.write { context in
+            var rows: [String: CountryEntity] = [:]
+            for entity in try context.fetch(FetchDescriptor<CountryEntity>()) {
+                rows[entity.code] = entity
+            }
+
+            for (index, country) in snapshot.countries.enumerated() {
+                if let entity = rows.removeValue(forKey: country.code) {
+                    // A row that is as it should be is left alone, so a save
+                    // writes only what a page changed.
+                    if entity.sortIndex != index || entity.toDomain() != country {
+                        entity.update(from: country, sortIndex: index)
+                    }
+                } else {
+                    context.insert(CountryEntity(country, sortIndex: index))
+                }
+            }
+            // What is left is no longer in the list.
+            for entity in rows.values {
+                context.delete(entity)
+            }
+
+            if let stamp = try context.fetch(FetchDescriptor<CountryListStampEntity>()).first {
+                stamp.fetchedAt = snapshot.fetchedAt
+            } else {
+                context.insert(CountryListStampEntity(fetchedAt: snapshot.fetchedAt))
+            }
+        }
     }
 }

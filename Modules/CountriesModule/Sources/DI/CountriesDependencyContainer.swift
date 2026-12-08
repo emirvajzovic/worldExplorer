@@ -8,7 +8,7 @@ import Foundation
 /// Registers everything the Countries feature provides.
 ///
 /// The feature expects one thing from outside: a `NetworkProvider` that
-/// already carries the API key.
+/// already carries the API's base URL and key.
 public enum CountriesDependencyContainer {
     public static func register(in container: DIContainer, isDemoMode: Bool) {
         let configuration = CountriesConfiguration(isDemoMode: isDemoMode)
@@ -35,8 +35,6 @@ public enum CountriesDependencyContainer {
             StandardCache(storage: FileStorage(directory: "favorites", storageDirectory: .document))
         }
 
-        container.register(as: (any CountriesService).self, override: true) { RESTCountriesService() }
-        container.register(as: (any CountriesStore).self, override: true) { SwiftDataCountriesStore() }
         container.register(as: (any CountryRepository).self, override: true) { StandardCountryRepository() }
         container.register(as: (any FavoritesRepository).self, override: true) { StandardFavoritesRepository() }
         container.register(as: (any ConnectivityMonitoring).self, override: true) { NetworkPathConnectivityMonitor() }

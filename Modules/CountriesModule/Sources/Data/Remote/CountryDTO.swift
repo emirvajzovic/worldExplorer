@@ -7,7 +7,7 @@ import Foundation
 /// An element of `objects` that is not a country is left out instead of failing
 /// the page. A body without `data.objects` is not a page and fails to decode —
 /// the retired API versions answer that way, with `"data": null`.
-struct CountryPageDTO: Decodable {
+struct CountryPageDTO: Decodable, Sendable {
     let objects: [CountryDTO]
     let hasMore: Bool
 
@@ -40,11 +40,21 @@ struct CountryPageDTO: Decodable {
         let meta = try? data.nestedContainer(keyedBy: MetaKeys.self, forKey: .meta)
         hasMore = (try? meta?.decodeIfPresent(Bool.self, forKey: .more)) ?? false
     }
+
+    /// The page the app works with: the records that are countries, and
+    /// whether to ask for the next page.
+    func toPage() -> CountriesPage {
+        CountriesPage(
+            countries: objects.compactMap { $0.toDomain() },
+            // An empty page ends the list even if the server says there is more.
+            hasMore: hasMore && !objects.isEmpty
+        )
+    }
 }
 
 /// A country as the service sends it. Every field is optional: what is missing
 /// is filled in by ``toDomain()``.
-struct CountryDTO: Decodable {
+struct CountryDTO: Decodable, Sendable {
     struct NamesDTO: Decodable {
         let common: String?
         let official: String?
