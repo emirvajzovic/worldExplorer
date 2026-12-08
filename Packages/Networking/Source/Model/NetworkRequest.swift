@@ -13,6 +13,13 @@ public protocol NetworkRequest: Sendable {
     var method: HTTPMethod { get }
     /// Header fields sent with the request.
     var headers: [String: String] { get }
+    /// Query items added to the URL after the path. None unless the request
+    /// provides them.
+    var queryParameters: [String: String] { get }
     /// Raw request body, or `nil` for methods without one.
     var body: Data? { get }
+}
+
+public extension NetworkRequest {
+    var queryParameters: [String: String] { [:] }
 }

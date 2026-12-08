@@ -53,6 +53,37 @@ struct StandardNetworkProviderTests {
         #expect(sent?.value(forHTTPHeaderField: "X-Custom") == "yes")
     }
 
+    @Test("Adds the request's query parameters after the path")
+    func addsQueryParameters() async throws {
+        let server = makeServer()
+        server.enqueue(.init(statusCode: 200, data: userJSON()))
+        let provider = makeProvider(server)
+
+        let _: User = try await provider.request(SampleRequest(
+            path: "users",
+            queryParameters: ["name": "Ada Lovelace", "limit": "1"]
+        ))
+
+        let sent = try #require(server.recordedRequests().last?.url)
+        let components = try #require(URLComponents(url: sent, resolvingAgainstBaseURL: false))
+        #expect(components.path == "/users")
+        #expect(Set(components.queryItems ?? []) == [
+            URLQueryItem(name: "name", value: "Ada Lovelace"),
+            URLQueryItem(name: "limit", value: "1"),
+        ])
+    }
+
+    @Test("A request without query parameters has no query")
+    func noQueryWithoutParameters() async throws {
+        let server = makeServer()
+        server.enqueue(.init(statusCode: 200, data: userJSON()))
+        let provider = makeProvider(server)
+
+        let _: User = try await provider.request(SampleRequest(path: "users/1"))
+
+        #expect(server.recordedRequests().last?.url?.query == nil)
+    }
+
     @Test("Malformed JSON surfaces as decodingError")
     func decodingError() async {
         let server = makeServer()

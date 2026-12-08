@@ -27,7 +27,8 @@ import Networking
 
 ```
         NetworkRequest                       Decodable & Sendable
-  (path, method, headers, body)                     model
+  (path, method, headers,                           model
+   queryParameters, body)
              │                                        ▲
              ▼                                        │
      ┌──────────────────┐   adapt / retry   ┌───────────────────┐
@@ -37,7 +38,8 @@ import Networking
 ```
 
 - **`NetworkRequest`** — a `Sendable` description of one call: `path`, `method`,
-  `headers`, `body`.
+  `headers`, `queryParameters`, `body`. `queryParameters` is empty unless the
+  request provides it.
 - **`HTTPMethod`** — `.get` / `.post` / `.put` / `.patch` / `.delete`.
 - **`NetworkProvider`** — the `Sendable` protocol that performs a request and
   decodes the response. Default implementation: `StandardNetworkProvider`.
@@ -54,27 +56,37 @@ import Foundation
 
 enum UserAPI: NetworkRequest {
     case profile(id: Int)
+    case search(name: String)
     case updateName(id: Int, name: String)
 
     var path: String {
         switch self {
         case let .profile(id):        return "users/\(id)"
+        case .search:                 return "users"
         case let .updateName(id, _):  return "users/\(id)"
         }
     }
 
     var method: HTTPMethod {
         switch self {
-        case .profile:     return .get
-        case .updateName:  return .patch
+        case .profile, .search:  return .get
+        case .updateName:        return .patch
         }
     }
 
     var headers: [String: String] { ["Content-Type": "application/json"] }
 
+    // Optional: a request that does not provide it has no query.
+    var queryParameters: [String: String] {
+        switch self {
+        case let .search(name):       return ["name": name]
+        case .profile, .updateName:   return [:]
+        }
+    }
+
     var body: Data? {
         switch self {
-        case .profile:
+        case .profile, .search:
             return nil
         case let .updateName(_, name):
             return try? JSONEncoder().encode(["name": name])
@@ -97,10 +109,13 @@ let provider = StandardNetworkProvider(baseURL: URL(string: "https://api.example
 // Decode into a model
 let user: User = try await provider.request(UserAPI.profile(id: 42))
 
+// The request's query parameters go on the URL: …/users?name=Ada
+let matches: [User] = try await provider.request(UserAPI.search(name: "Ada"))
+
 // Fire-and-forget (throws on non-2xx)
 try await provider.request(UserAPI.updateName(id: 42, name: "Ada"))
 
-// Raw GET with query parameters
+// Raw GET of an absolute URL, outside the base URL
 let data = try await provider.get(
     url: "https://api.example.com/search",
     headers: ["Accept": "application/json"],

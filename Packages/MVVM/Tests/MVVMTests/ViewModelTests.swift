@@ -1,3 +1,4 @@
+import Combine
 import Observation
 import Testing
 @testable import MVVM
@@ -23,7 +24,11 @@ private final class CounterViewModel: ViewModel {
     }
 
     private(set) var state = State()
-    var onEvent: ((VMEvent) -> Void)?
+
+    private let eventSubject = PassthroughSubject<VMEvent, Never>()
+    var eventPublisher: AnyPublisher<VMEvent, Never> {
+        eventSubject.eraseToAnyPublisher()
+    }
 
     let limit: Int
 
@@ -39,7 +44,7 @@ private final class CounterViewModel: ViewModel {
             state.count = value
         }
         if state.count >= limit {
-            onEvent?(.reachedLimit)
+            eventSubject.send(.reachedLimit)
         }
     }
 }
@@ -68,11 +73,14 @@ struct ViewModelTests {
         #expect(sut.state.count == 7)
     }
 
-    @Test("The view model signals its owner through onEvent.")
+    @Test("The view model signals its owner through eventPublisher.")
     func whenLimitReached_shouldEmitEvent() {
         let sut = CounterViewModel(limit: 3)
         var received: [CounterViewModel.VMEvent] = []
-        sut.onEvent = { received.append($0) }
+        var cancellables: Set<AnyCancellable> = []
+        sut.eventPublisher
+            .sink { received.append($0) }
+            .store(in: &cancellables)
 
         sut.trigger(.set(value: 3))
 
@@ -83,7 +91,10 @@ struct ViewModelTests {
     func whenBelowLimit_shouldNotEmitEvent() {
         let sut = CounterViewModel(limit: 3)
         var eventCount = 0
-        sut.onEvent = { _ in eventCount += 1 }
+        var cancellables: Set<AnyCancellable> = []
+        sut.eventPublisher
+            .sink { _ in eventCount += 1 }
+            .store(in: &cancellables)
 
         sut.trigger(.increment)
 

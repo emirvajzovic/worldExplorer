@@ -14,6 +14,7 @@
             case spacing, cornerRadius, typography, palette, icon, styleLabel
             case styleActionButton, styleFilterChip, styleTag, styleCircularButton, styleIconBadge
             case styleSectionHeader, styleBanner
+            case styleStateView, styleListRow
             case glass
 
             @MainActor var view: AnyView {
@@ -31,6 +32,8 @@
                 case .styleIconBadge: AnyView(StyleIconBadgePreview())
                 case .styleSectionHeader: AnyView(StyleSectionHeaderPreview())
                 case .styleBanner: AnyView(StyleBannerPreview())
+                case .styleStateView: AnyView(StyleStateViewPreview())
+                case .styleListRow: AnyView(StyleListRowPreview())
                 case .glass: AnyView(GlassPreview())
                 }
             }

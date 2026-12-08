@@ -1,0 +1,282 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "actionReload" : {
+      "comment" : "Button under the empty list: ask the server for the countries again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload"
+          }
+        }
+      }
+    },
+    "actionTryAgain" : {
+      "comment" : "Button on the error screen: try to load the countries again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        }
+      }
+    },
+    "bannerOfflineMessage" : {
+      "comment" : "Message of the offline banner.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing saved countries. They refresh on their own when you reconnect."
+          }
+        }
+      }
+    },
+    "bannerOfflineTitle" : {
+      "comment" : "Title of the banner above a saved list while the device is offline.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re offline"
+          }
+        }
+      }
+    },
+    "bannerRefreshFailedMessage" : {
+      "comment" : "Message of the banner shown when the list could not be refreshed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing saved countries."
+          }
+        }
+      }
+    },
+    "bannerRefreshFailedTitle" : {
+      "comment" : "Title of the banner above a saved list when the server could not be asked for a newer one, for a reason other than being offline.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t refresh countries"
+          }
+        }
+      }
+    },
+    "countriesLoading" : {
+      "comment" : "Spoken for the loading indicator while the countries load.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading countries"
+          }
+        }
+      }
+    },
+    "countriesTitle" : {
+      "comment" : "Navigation title of the country list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Countries"
+          }
+        }
+      }
+    },
+    "emptyCountriesMessage" : {
+      "comment" : "Explanation under the title when the server has no countries.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server sent back an empty list. Try reloading."
+          }
+        }
+      }
+    },
+    "emptyCountriesTitle" : {
+      "comment" : "Title shown instead of the list when the server has no countries.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No countries yet"
+          }
+        }
+      }
+    },
+    "emptyFavoritesMessage" : {
+      "comment" : "Explanation under the title when no country is a favorite.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Countries you mark as favorites appear here."
+          }
+        }
+      }
+    },
+    "emptyFavoritesTitle" : {
+      "comment" : "Title shown instead of the list when the Favorites filter is on and no country is a favorite.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No favorites yet"
+          }
+        }
+      }
+    },
+    "errorOfflineMessage" : {
+      "comment" : "Explanation on the error screen when the device has no connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check your connection, then try again."
+          }
+        }
+      }
+    },
+    "errorServerMessage" : {
+      "comment" : "Explanation on the error screen when the server failed or sent something unreadable.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server couldn’t send the countries. Try again in a moment."
+          }
+        }
+      }
+    },
+    "errorTitle" : {
+      "comment" : "Title shown instead of the list when the countries could not be loaded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t load countries"
+          }
+        }
+      }
+    },
+    "errorUnauthorizedMessage" : {
+      "comment" : "Explanation on the error screen when the server rejected the API key.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server didn’t accept the API key. Check the key, then try again."
+          }
+        }
+      }
+    },
+    "filterAll" : {
+      "comment" : "Filter chip above the country list: show every country.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All countries"
+          }
+        }
+      }
+    },
+    "filterFavorites" : {
+      "comment" : "Filter chip above the country list: show only the favorite countries.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorites"
+          }
+        }
+      }
+    },
+    "rowFavorite" : {
+      "comment" : "Spoken after a country's name and region when the country is a favorite; it stands for the star in the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorite"
+          }
+        }
+      }
+    },
+    "searchEmptyMessage" : {
+      "comment" : "Sentence under the title when a search found no country.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the spelling or try a new search."
+          }
+        }
+      }
+    },
+    "searchEmptyTitle" : {
+      "comment" : "Title shown when a search found no country.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Results"
+          }
+        }
+      }
+    },
+    "searchInProgress" : {
+      "comment" : "Spoken for the small indicator beside the filters while the server is asked for the text in the search field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching"
+          }
+        }
+      }
+    },
+    "searchPrompt" : {
+      "comment" : "Placeholder of the search field on the country list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search countries"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

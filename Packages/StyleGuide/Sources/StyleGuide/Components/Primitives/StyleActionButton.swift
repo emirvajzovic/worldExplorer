@@ -74,7 +74,8 @@ public struct StyleActionButton: View {
         self.init(.localized(title), variant: variant, fullWidth: fullWidth, action: action)
     }
 
-    private init(_ title: StyleText, variant: StyleActionButtonVariant, fullWidth: Bool, action: @escaping () -> Void) {
+    /// A button for the title another component of the package was given.
+    init(_ title: StyleText, variant: StyleActionButtonVariant, fullWidth: Bool, action: @escaping () -> Void) {
         self.title = title
         self.variant = variant
         self.fullWidth = fullWidth

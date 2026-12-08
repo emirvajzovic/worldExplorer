@@ -1,0 +1,237 @@
+import Cache
+import CountriesDomain
+import Database
+import DI
+import Foundation
+import Logger
+import Networking
+import SwiftData
+
+/// The countries: the list on the server, the list saved in the database and
+/// the one of them the cache holds.
+///
+/// The cache registered as ``CountriesCacheName/snapshot`` holds one list. A
+/// complete answer of the network goes into it and is valid until the cache's
+/// policy expires it. When the device is offline the database's list goes into
+/// it instead, and is not valid: the network is asked again at the next chance.
+/// When the cache gives nothing, the database's list is what there is to show.
+///
+/// The repository asks the network and the database itself: its requests are
+/// ``CountriesAPI``, its saved rows ``CountryEntity`` and ``CountryListStampEntity``.
+public actor StandardCountryRepository: CountryRepository {
+    static let cacheKey = "snapshot"
+
+    @Injected
+    private var network: any NetworkProvider
+    
+    @Injected(name: CountriesDatabase.name)
+    private var database: any DatabaseProvider
+    
+    @Injected(name: CountriesCacheName.snapshot)
+    private var cache: any Cache
+
+    @Injected
+    private var logger: any Logger
+
+    /// The saved list as this repository last read or wrote it, so the
+    /// database is not read again for what is already at hand. Nothing else
+    /// writes the list.
+    private var saved: CountrySnapshot?
+
+    public init() {}
+
+    public func cachedSnapshot() async -> CachedSnapshot? {
+        if let cached: CachedCountries = await cache.value(forKey: Self.cacheKey) {
+            logger.log(.debug, "The cache holds \(cached.snapshot.countries.count) countries from the \(cached.source)")
+            return CachedSnapshot(snapshot: cached.snapshot, isValid: cached.source == .network)
+        }
+        guard let saved = await savedSnapshot() else {
+            logger.log(.debug, "No list in the cache or the database")
+            return nil
+        }
+        logger.log(.debug, "The database holds \(saved.countries.count) countries")
+        return CachedSnapshot(snapshot: saved, isValid: false)
+    }
+
+    private func savedSnapshot() async -> CountrySnapshot? {
+        if let saved { return saved }
+        saved = await readSnapshot()
+        return saved
+    }
+
+    private func save(_ snapshot: CountrySnapshot) async {
+        await write(snapshot)
+        saved = snapshot
+    }
+
+    public nonisolated func refreshSnapshot() -> AsyncThrowingStream<CountrySnapshot, any Error> {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    try await self.sync(into: continuation)
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    /// Merges the server's pages into the saved list, saving after each one.
+    ///
+    /// Until the last page the list keeps the countries saved before, so a sync
+    /// that stops partway never leaves less than there was. It also keeps the
+    /// time of the earlier fetch, since most of it is still from then.
+    ///
+    /// The cache is emptied first and filled at the end: with the whole list
+    /// after the last page, or with what the database holds when the device
+    /// turns out to be offline.
+    private func sync(into continuation: AsyncThrowingStream<CountrySnapshot, any Error>.Continuation) async throws {
+        logger.log(.debug, "Refreshing the list from the network")
+        let saved = await savedSnapshot()
+        var latest = saved
+        await cache.removeValue(forKey: Self.cacheKey)
+
+        do {
+            var countries = saved?.countries ?? []
+            // Where each country stands in the list, by its code.
+            var indices: [String: Int] = [:]
+            for (index, country) in countries.enumerated() {
+                indices[country.code] = index
+            }
+            var fetchedCodes: Set<String> = []
+            var offset = 0
+            var hasMore = true
+
+            while hasMore {
+                let page = try await fetchCountriesPage(offset: offset)
+                try Task.checkCancellation()
+                logger.log(.debug, "Fetched \(page.countries.count) countries at offset \(offset)")
+
+                for country in page.countries {
+                    fetchedCodes.insert(country.code)
+                    if let index = indices[country.code] {
+                        countries[index] = country
+                    } else {
+                        indices[country.code] = countries.count
+                        countries.append(country)
+                    }
+                }
+                offset += CountriesAPI.pageSize
+                hasMore = page.hasMore
+
+                let fetchedAt: Date
+                if hasMore {
+                    fetchedAt = saved?.fetchedAt ?? Date()
+                } else {
+                    countries.removeAll { !fetchedCodes.contains($0.code) }
+                    fetchedAt = Date()
+                }
+
+                let snapshot = CountrySnapshot(fetchedAt: fetchedAt, countries: countries)
+                await save(snapshot)
+                latest = snapshot
+                if !hasMore {
+                    await cache.insert(CachedCountries(snapshot: snapshot, source: .network), forKey: Self.cacheKey)
+                    logger.log(.debug, "Refresh complete: \(countries.count) countries")
+                }
+                continuation.yield(snapshot)
+            }
+        } catch let error as CountriesError where error.reason == .offline {
+            logger.log(.debug, "Refresh stopped: the device is offline")
+            if let latest {
+                await cache.insert(CachedCountries(snapshot: latest, source: .database), forKey: Self.cacheKey)
+            }
+            throw error
+        }
+    }
+
+    public func searchCountries(named query: String) async throws -> [Country] {
+        var countries: [Country] = []
+        var offset = 0
+        var hasMore = true
+
+        while hasMore {
+            let page = try await fetchPage(.searchCountries(query: query, offset: offset))
+            countries += page.countries
+            offset += CountriesAPI.pageSize
+            hasMore = page.hasMore
+        }
+
+        logger.log(.debug, "Search found \(countries.count) countries")
+        return countries
+    }
+}
+
+// MARK: - Network
+
+private extension StandardCountryRepository {
+    /// The page of the server's list that starts after `offset` countries.
+    ///
+    /// - Throws: ``CountriesError``, or `CancellationError` when the task was cancelled.
+    func fetchCountriesPage(offset: Int) async throws -> CountriesPage {
+        try await fetchPage(.fetchCountries(offset: offset))
+    }
+
+    /// One page of a request that answers with countries.
+    func fetchPage(_ request: CountriesAPI) async throws -> CountriesPage {
+        do {
+            let page: CountryPageDTO = try await network.request(request)
+            return page.toPage()
+        } catch {
+            let failure = CountriesErrorMapper.map(error)
+            logger.log(.debug, "The request ended with \(failure)")
+            throw failure
+        }
+    }
+}
+
+// MARK: - Database
+
+private extension StandardCountryRepository {
+    /// The list in the database; nil when nothing was saved, or it cannot be read.
+    func readSnapshot() async -> CountrySnapshot? {
+        try? await database.read { context -> CountrySnapshot? in
+            guard let stamp = try context.fetch(FetchDescriptor<CountryListStampEntity>()).first else { return nil }
+
+            let inOrder = FetchDescriptor<CountryEntity>(sortBy: [SortDescriptor(\.sortIndex)])
+            let countries = try context.fetch(inOrder).map { $0.toDomain() }
+            return CountrySnapshot(fetchedAt: stamp.fetchedAt, countries: countries)
+        }
+    }
+
+    /// Makes the list in the database this one: its countries in its order, and
+    /// its time. A list that cannot be written is not saved; what was saved
+    /// before stays.
+    func write(_ snapshot: CountrySnapshot) async {
+        _ = try? await database.write { context in
+            var rows: [String: CountryEntity] = [:]
+            for entity in try context.fetch(FetchDescriptor<CountryEntity>()) {
+                rows[entity.code] = entity
+            }
+
+            for (index, country) in snapshot.countries.enumerated() {
+                if let entity = rows.removeValue(forKey: country.code) {
+                    // A row that is as it should be is left alone, so a save
+                    // writes only what a page changed.
+                    if entity.sortIndex != index || entity.toDomain() != country {
+                        entity.update(from: country, sortIndex: index)
+                    }
+                } else {
+                    context.insert(CountryEntity(country, sortIndex: index))
+                }
+            }
+            // What is left is no longer in the list.
+            for entity in rows.values {
+                context.delete(entity)
+            }
+
+            if let stamp = try context.fetch(FetchDescriptor<CountryListStampEntity>()).first {
+                stamp.fetchedAt = snapshot.fetchedAt
+            } else {
+                context.insert(CountryListStampEntity(fetchedAt: snapshot.fetchedAt))
+            }
+        }
+    }
+}
