@@ -13,7 +13,7 @@ let package = Package(
         .library(name: "AppComposition", targets: ["AppComposition"]),
     ],
     dependencies: [
-        .package(path: "../Countries"),
+        .package(path: "../CountriesModule"),
         .package(path: "../../Packages/Coordinator"),
         .package(path: "../../Packages/DI"),
         .package(path: "../../Packages/Networking"),
@@ -23,8 +23,8 @@ let package = Package(
         .target(
             name: "AppComposition",
             dependencies: [
-                .product(name: "CountriesDI", package: "Countries"),
-                .product(name: "CountriesUI", package: "Countries"),
+                .product(name: "CountriesDI", package: "CountriesModule"),
+                .product(name: "CountriesUI", package: "CountriesModule"),
                 .product(name: "Coordinator", package: "Coordinator"),
                 .product(name: "DI", package: "DI"),
                 .product(name: "Networking", package: "Networking"),
@@ -36,8 +36,8 @@ let package = Package(
             name: "AppCompositionTests",
             dependencies: [
                 "AppComposition",
-                .product(name: "CountriesDomain", package: "Countries"),
-                .product(name: "CountriesUI", package: "Countries"),
+                .product(name: "CountriesDomain", package: "CountriesModule"),
+                .product(name: "CountriesUI", package: "CountriesModule"),
                 .product(name: "DI", package: "DI"),
                 .product(name: "DITestSupport", package: "DI"),
                 .product(name: "Networking", package: "Networking"),

@@ -18,7 +18,7 @@ struct CompositionTests {
         #expect(container.resolve((any NetworkProvider).self) is StandardNetworkProvider)
         #expect(container.isRegistered((any FetchCountriesUseCase).self))
         #expect(container.isRegistered((any FetchFavoritesUseCase).self))
-        #expect(container.isRegistered((any ObserveReconnectionUseCase).self))
+        #expect(container.isRegistered((any ObserveConnectivityUseCase).self))
         #expect(!container.resolve(CountriesConfiguration.self).isDemoMode)
     }
 
