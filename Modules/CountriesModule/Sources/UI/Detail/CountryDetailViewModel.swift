@@ -120,8 +120,9 @@ final class CountryDetailViewModel: ViewModel {
 
     // MARK: - Country
 
-    /// Shows the country as the device holds it as soon as it is read, then as
-    /// the server has it — or, when there is nothing to show, says why.
+    /// Shows the country of the valid list in the cache, and nothing more. Or
+    /// the country as the device holds it as soon as it is read, then as the
+    /// server has it — or, when there is nothing to show, says why.
     func load() async {
         isAskingServer = true
         // A load that was given up leaves the answer to the one that replaced it.
@@ -137,6 +138,11 @@ final class CountryDetailViewModel: ViewModel {
                 guard !Task.isCancelled else { return }
 
                 switch update {
+                case let .valid(details):
+                    logger.log(.debug, "Showing the country of the valid list")
+                    // Nothing follows: the server is not asked.
+                    isAskingServer = false
+                    updateDetails(details)
                 case let .saved(details):
                     logger.log(.debug, "Showing the saved country")
                     updateDetails(details)

@@ -11,7 +11,17 @@ public final class StandardFetchCountryDetailsUseCase: FetchCountryDetailsUseCas
         logger.log(.debug, "Fetching the details of a country")
         return AsyncThrowingStream { continuation in
             let task = Task {
-                let saved = await savedCountries()
+                let cached = await repository.cachedSnapshot()
+                let saved = Self.byCode(cached?.snapshot.countries ?? [])
+                // A valid list that holds the country is the answer; the
+                // server is asked only for what the cache does not give.
+                if let cached, cached.isValid, let country = saved[code] {
+                    logger.log(.debug, "The valid list holds the country, the server is not asked")
+                    continuation.yield(.valid(Self.details(of: country, in: saved)))
+                    continuation.finish()
+                    return
+                }
+
                 // Whether the country has been given: a failure after that is
                 // reported next to it and does not take its place.
                 var hasCountry = false
@@ -48,11 +58,9 @@ public final class StandardFetchCountryDetailsUseCase: FetchCountryDetailsUseCas
         }
     }
 
-    /// The countries of the list the device holds, by code; empty when it
-    /// holds none.
-    private func savedCountries() async -> [String: Country] {
-        let countries = await repository.cachedSnapshot()?.snapshot.countries ?? []
-        return Dictionary(countries.map { ($0.code, $0) }) { first, _ in first }
+    /// The countries of the list the device holds, by code.
+    private static func byCode(_ countries: [Country]) -> [String: Country] {
+        Dictionary(countries.map { ($0.code, $0) }) { first, _ in first }
     }
 
     /// The country with the countries on its borders that the list holds.

@@ -67,6 +67,21 @@ struct CountryDetailViewModelTests {
         #expect(!sut.state.showsRefreshIndicator)
     }
 
+    @Test func showsTheCountryOfAValidListWithoutAskingTheServer() async {
+        let repository = StubCountryRepository(cached: Self.saved([Self.savedGermany]), isValid: true)
+        await repository.setCountry(.success(Self.freshGermany), for: "DEU")
+        TestDependencies.register(repository: repository)
+        let sut = CountryDetailViewModel(code: "DEU")
+
+        await sut.load()
+
+        #expect(sut.state.name == "Germany")
+        #expect(sut.state.officialName == "Germany")
+        #expect(sut.state.banner == nil)
+        #expect(!sut.state.showsRefreshIndicator)
+        #expect(await repository.requestedCodes.isEmpty)
+    }
+
     /// The indicator is for a country on screen; the loading indicator stands
     /// in for it otherwise.
     @Test func theIndicatorIsNotShownWithTheLoadingIndicator() async {

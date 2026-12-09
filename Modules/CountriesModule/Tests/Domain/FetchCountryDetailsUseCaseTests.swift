@@ -41,14 +41,44 @@ struct FetchCountryDetailsUseCaseTests {
         #expect(error == nil)
     }
 
-    /// The list being valid does not spare the request.
-    @Test func asksTheServerEvenWhenTheListIsValid() async {
-        let repository = StubCountryRepository(cached: Self.saved([Self.germany]), isValid: true)
+    /// A valid list in the cache is the answer: the server is not asked.
+    @Test func aValidListThatHoldsTheCountryIsTheWholeAnswer() async {
+        let repository = StubCountryRepository(cached: Self.saved([Self.germany, .france]), isValid: true)
+        await repository.setCountry(.success(Self.freshGermany), for: "DEU")
+        let sut = makeSUT(repository)
+
+        let (updates, error) = await collect(sut.execute(code: "DEU"))
+
+        #expect(updates == [.valid(CountryDetails(country: Self.germany, neighbors: [.france]))])
+        #expect(error == nil)
+        #expect(await repository.requestedCodes.isEmpty)
+    }
+
+    /// The country is not in the cache, so it is fetched.
+    @Test func aValidListWithoutTheCountryAsksTheServer() async {
+        let repository = StubCountryRepository(cached: Self.saved([.france]), isValid: true)
         await repository.setCountry(.success(Self.germany), for: "DEU")
         let sut = makeSUT(repository)
 
-        _ = await collect(sut.execute(code: "DEU"))
+        let (updates, _) = await collect(sut.execute(code: "DEU"))
 
+        #expect(updates == [.fresh(CountryDetails(country: Self.germany, neighbors: [.france]))])
+        #expect(await repository.requestedCodes == ["DEU"])
+    }
+
+    /// A list that is not valid (expired, or the database's) is shown, and the
+    /// server is asked.
+    @Test func aListThatIsNotValidIsShownWhileTheServerIsAsked() async {
+        let repository = StubCountryRepository(cached: Self.saved([Self.germany]), isValid: false)
+        await repository.setCountry(.success(Self.freshGermany), for: "DEU")
+        let sut = makeSUT(repository)
+
+        let (updates, _) = await collect(sut.execute(code: "DEU"))
+
+        #expect(updates == [
+            .saved(CountryDetails(country: Self.germany, neighbors: [])),
+            .fresh(CountryDetails(country: Self.freshGermany, neighbors: [])),
+        ])
         #expect(await repository.requestedCodes == ["DEU"])
     }
 
