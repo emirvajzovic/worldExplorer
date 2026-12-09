@@ -1,9 +1,6 @@
-// Build-time configuration for the app target.
+// Build settings of the app target. The shared ones, the signing team and the
+// API key come from Project.xcconfig and the environment file it includes.
 // Values reach the running app through Config/Info.plist.
 
-// Empty means demo mode (one sample country). The environment file overrides it.
-REST_COUNTRIES_API_KEY = rc_live_10c00f6f8ea74b5295924460f3bfe845
-
-// Local environment file at the repository root: not committed, optional.
-// Its template is .env.example. See README, "API key".
-#include? "../.env"
+PRODUCT_BUNDLE_IDENTIFIER = ba.codable.explorer
+STRING_CATALOG_GENERATE_SYMBOLS = YES
