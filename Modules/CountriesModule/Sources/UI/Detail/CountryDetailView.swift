@@ -170,7 +170,7 @@ where VM.State == CountryDetailViewState, VM.Event == CountryDetailViewEvent {
     }
 
     private func borderRow(_ border: CountryDetailViewState.Border) -> some View {
-        StyleListRow(leading: { FlagView(flag: border.flag, size: .small) }, title: border.name) {
+        StyleListRow(leading: border.flagEmoji, title: border.name) {
             viewModel.trigger(.borderSelected(code: border.code))
         }
         .accessibilityIdentifier(Self.borderIdentifier(for: border.code))

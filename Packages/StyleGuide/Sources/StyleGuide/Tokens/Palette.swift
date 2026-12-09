@@ -17,7 +17,8 @@ public enum Palette: CaseIterable, Hashable, Sendable {
     case background
     /// A raised surface on the background. System secondary grouped background.
     case card
-    /// A small filled area on a card. System gray 6.
+    /// A small filled area, on a card or on the background: it differs from
+    /// both in either appearance. System gray 5.
     case chip
 
     // Text
@@ -59,7 +60,7 @@ public enum Palette: CaseIterable, Hashable, Sendable {
         switch self {
         case .background: Color(uiColor: .systemGroupedBackground)
         case .card: Color(uiColor: .secondarySystemGroupedBackground)
-        case .chip: Color(uiColor: .systemGray6)
+        case .chip: Color(uiColor: .systemGray5)
         case .textPrimary: Color(uiColor: .label)
         case .textSecondary: Color(.textSecondary)
         case .accent: Color(.accent)

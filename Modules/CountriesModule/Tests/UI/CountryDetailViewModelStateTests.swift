@@ -183,19 +183,11 @@ struct CountryDetailViewModelStateTests {
         #expect(state.details?.borders.note == nil)
     }
 
-    @Test func aBorderLeadsToItsCountryWithItsSmallFlag() async {
+    @Test func aBorderLeadsToItsCountryWithItsEmojiFlag() async {
         let state = await loaded(Self.country(borderCodes: ["FRA"]), saved: [.france])
 
         #expect(state.details?.borders.items == [
-            CountryDetailViewState.Border(
-                code: "FRA",
-                name: "France",
-                flag: CountryDetailViewState.Flag(
-                    imageURL: URL(string: "https://flags.restcountries.com/v5/w160/fr.png"),
-                    emoji: "🇫🇷"
-                ),
-                position: .only
-            ),
+            CountryDetailViewState.Border(code: "FRA", name: "France", flagEmoji: "🇫🇷", position: .only),
         ])
     }
 
@@ -204,7 +196,7 @@ struct CountryDetailViewModelStateTests {
 
         #expect(state.borderNames == ["France", "XKX"])
         #expect(state.details?.borders.items.last?.code == "XKX")
-        #expect(state.details?.borders.items.last?.flag == CountryDetailViewState.Flag(imageURL: nil, emoji: ""))
+        #expect(state.details?.borders.items.last?.flagEmoji == nil)
     }
 
     @Test func aCountryWithoutLandBordersSaysSo() async {

@@ -77,11 +77,13 @@ extension CountryDetailViewState {
         }
     }
 
-    /// A bordering country.
+    /// A bordering country, led by the emoji of its flag as the list's rows
+    /// are.
     struct Border: Equatable, Identifiable {
         let code: String
         let name: String
-        let flag: Flag
+        /// Nil for a country the saved list does not hold.
+        let flagEmoji: String?
         let position: StyleCardRowPosition
 
         var id: String {

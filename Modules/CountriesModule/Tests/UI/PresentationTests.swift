@@ -34,16 +34,16 @@ struct PresentationTests {
 
     // MARK: - Flag
 
-    @Test func aFlagIsAskedForByItsLowerCaseCodeInTheWidthOfItsPlace() {
-        #expect(FlagImage.url(alpha2Code: "DE", width: .large)?.absoluteString
+    @Test func aFlagIsAskedForByItsLowerCaseCodeInTheWidthOfTheHeader() {
+        #expect(FlagImage.url(alpha2Code: "DE")?.absoluteString
             == "https://flags.restcountries.com/v5/w640/de.png")
-        #expect(FlagImage.url(alpha2Code: "fr", width: .small)?.absoluteString
-            == "https://flags.restcountries.com/v5/w160/fr.png")
+        #expect(FlagImage.url(alpha2Code: " fr ")?.absoluteString
+            == "https://flags.restcountries.com/v5/w640/fr.png")
     }
 
     @Test func aCountryWithoutATwoLetterCodeHasNoFlagPicture() {
-        #expect(FlagImage.url(alpha2Code: "", width: .small) == nil)
-        #expect(FlagImage.url(alpha2Code: "  ", width: .large) == nil)
+        #expect(FlagImage.url(alpha2Code: "") == nil)
+        #expect(FlagImage.url(alpha2Code: "  ") == nil)
     }
 
     // MARK: - Index

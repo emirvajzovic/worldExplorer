@@ -17,11 +17,11 @@
             currencies: currencies([("Fr.", "Swiss franc", "CHF")]),
             languages: languages(["French", "Swiss German", "Italian", "Romansh"]),
             borders: borders([
-                ("AUT", "Austria", "AT", "🇦🇹"),
-                ("FRA", "France", "FR", "🇫🇷"),
-                ("DEU", "Germany", "DE", "🇩🇪"),
-                ("ITA", "Italy", "IT", "🇮🇹"),
-                ("LIE", "Liechtenstein", "LI", "🇱🇮"),
+                ("AUT", "Austria", "🇦🇹"),
+                ("FRA", "France", "🇫🇷"),
+                ("DEU", "Germany", "🇩🇪"),
+                ("ITA", "Italy", "🇮🇹"),
+                ("LIE", "Liechtenstein", "🇱🇮"),
             ])
         )))
 
@@ -68,15 +68,15 @@
             currencies: currencies([("€", "Euro", "EUR")]),
             languages: languages(["German"]),
             borders: borders([
-                ("AUT", "Austria", "AT", "🇦🇹"),
-                ("BEL", "Belgium", "BE", "🇧🇪"),
-                ("CZE", "Czechia", "CZ", "🇨🇿"),
-                ("DNK", "Denmark", "DK", "🇩🇰"),
-                ("FRA", "France", "FR", "🇫🇷"),
-                ("LUX", "Luxembourg", "LU", "🇱🇺"),
-                ("NLD", "Netherlands", "NL", "🇳🇱"),
-                ("POL", "Poland", "PL", "🇵🇱"),
-                ("CHE", "Switzerland", "CH", "🇨🇭"),
+                ("AUT", "Austria", "🇦🇹"),
+                ("BEL", "Belgium", "🇧🇪"),
+                ("CZE", "Czechia", "🇨🇿"),
+                ("DNK", "Denmark", "🇩🇰"),
+                ("FRA", "France", "🇫🇷"),
+                ("LUX", "Luxembourg", "🇱🇺"),
+                ("NLD", "Netherlands", "🇳🇱"),
+                ("POL", "Poland", "🇵🇱"),
+                ("CHE", "Switzerland", "🇨🇭"),
             ])
         )
 
@@ -97,12 +97,12 @@
             )
         }
 
-        private static func flag(_ alpha2Code: String, _ emoji: String, _ width: FlagImage.Width) -> Flag {
-            Flag(imageURL: FlagImage.url(alpha2Code: alpha2Code, width: width), emoji: emoji)
-        }
-
         private static func header(_ alpha2Code: String, _ emoji: String, _ name: String, _ officialName: String) -> Header {
-            Header(flag: flag(alpha2Code, emoji, .large), name: name, officialName: officialName)
+            Header(
+                flag: Flag(imageURL: FlagImage.url(alpha2Code: alpha2Code), emoji: emoji),
+                name: name,
+                officialName: officialName
+            )
         }
 
         private static func facts(
@@ -153,7 +153,7 @@
         }
 
         private static func borders(
-            _ borders: [(code: String, name: String, alpha2Code: String, emoji: String)]
+            _ borders: [(code: String, name: String, emoji: String)]
         ) -> Section<Border> {
             Section(
                 title: String(localized: .detailBordersTitle(borders.count)),
@@ -161,7 +161,7 @@
                     Border(
                         code: border.code,
                         name: border.name,
-                        flag: flag(border.alpha2Code, border.emoji, .small),
+                        flagEmoji: border.emoji,
                         position: StyleCardRowPosition(index: index, count: borders.count)
                     )
                 },

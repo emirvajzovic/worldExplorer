@@ -290,14 +290,9 @@ private extension CountryDetailViewState.Message {
 }
 
 private extension CountryDetailViewState.Flag {
-    init(country: Country, width: FlagImage.Width) {
-        imageURL = FlagImage.url(alpha2Code: country.alpha2Code, width: width)
+    init(country: Country) {
+        imageURL = FlagImage.url(alpha2Code: country.alpha2Code)
         emoji = country.flagEmoji
-    }
-
-    /// The flag of a country the list does not hold: nothing to show.
-    static var unknown: Self {
-        .init(imageURL: nil, emoji: "")
     }
 }
 
@@ -305,7 +300,7 @@ private extension CountryDetailViewState.Details {
     init(details: CountryDetails) {
         let country = details.country
         header = .init(
-            flag: .init(country: country, width: .large),
+            flag: .init(country: country),
             name: country.commonName,
             officialName: country.officialName
         )
@@ -415,7 +410,7 @@ private extension CountryDetailViewState.Section where Item == CountryDetailView
             CountryDetailViewState.Border(
                 code: entry.code,
                 name: entry.name,
-                flag: entry.country.map { CountryDetailViewState.Flag(country: $0, width: .small) } ?? .unknown,
+                flagEmoji: entry.country?.flagEmoji,
                 position: StyleCardRowPosition(index: index, count: entries.count)
             )
         }

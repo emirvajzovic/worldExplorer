@@ -24,7 +24,7 @@ struct PaletteTests {
     @Test(arguments: [
         (Palette.background, "#F2F2F7"),
         (Palette.card, "#FFFFFF"),
-        (Palette.chip, "#F2F2F7"),
+        (Palette.chip, "#E5E5EA"),
         (Palette.textSecondary, "#5E5E63"),
         (Palette.accent, "#0A5AFF"),
         (Palette.accentSoft, "#CEECFF"),
@@ -61,6 +61,15 @@ struct PaletteTests {
         #expect(abs(CGFloat(color.opacity) - alpha) < 0.002)
     }
 
+    /// A chip sits on a card (a language tag) and on the screen (the box
+    /// behind an emoji flag), so it must differ from both in both appearances.
+    @Test(arguments: [ColorScheme.light, .dark])
+    func chipStandsOutOnTheBackgroundAndOnACard(scheme: ColorScheme) {
+        let chip = Self.hex(Self.resolve(.chip, scheme))
+        #expect(chip != Self.hex(Self.resolve(.background, scheme)))
+        #expect(chip != Self.hex(Self.resolve(.card, scheme)))
+    }
+
     @Test
     func eightTokensAreSystemColors() {
         #expect(Palette.allCases.filter { Self.systemColor(for: $0) != nil } == [
@@ -75,7 +84,7 @@ struct PaletteTests {
         switch token {
         case .background: .systemGroupedBackground
         case .card: .secondarySystemGroupedBackground
-        case .chip: .systemGray6
+        case .chip: .systemGray5
         case .textPrimary: .label
         case .textOnAccent: .white
         case .separator: .separator
