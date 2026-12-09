@@ -23,8 +23,7 @@ Config/                    Project.xcconfig, App.xcconfig, Info.plist
 - A package is added to a target's dependencies by the change that first imports it.
 
 ## Rules
-
-Each of these was got wrong once and corrected. They are not preferences.
+These are binding, not preferences.
 
 1. **Every action goes through a use case.** A view model never holds a repository. One action per use case, a verb for a name (`FetchCountriesUseCase`, `AddToFavoritesUseCase`), one method `execute`, a protocol and its `Standard…` implementation side by side. Which source is asked, in which order, and what a failure becomes is decided there, so a view model only maps what arrives to the screen.
 2. **A repository injects providers directly** (`any NetworkProvider`, `any DatabaseProvider`, `any Cache`). No `…Service` or `…Store` protocol under it: the provider protocol is already the seam. An endpoint is a case of `CountriesAPI`, the one enum that conforms to `NetworkRequest`.
@@ -41,8 +40,8 @@ Each of these was got wrong once and corrected. They are not preferences.
 
 These look like things to improve. They are deliberate.
 
-- A complete list from the server is valid for 10 minutes; while it is valid, a fetch does not ask the network. Pull to refresh always asks.
-- A search filters the list on hand at once. The server is asked for every non-blank text after a pause (by common name) and its answer can add rows, never remove one.
+- A complete list from the server is valid for 10 minutes; while it is valid, a fetch does not ask the network. Pull to refresh, Try Again and Reload always ask.
+- A search filters the list on hand at once. The server is asked for every non-blank text after a pause (by common name) and its answer can add rows, never remove one: a country it finds is shown even when the list on hand does not hold it.
 - Being offline is learned from a failed request. The connectivity monitor only drives the banner and the reload when the connection returns.
 - The detail takes the country from the valid cached list without asking the server; otherwise it shows the saved country, then the server's record.
 - "No match" is not an error: the API answers 200 with an empty list, for a search and for a lookup by code.
