@@ -54,14 +54,17 @@ final class CountryListViewModel: ViewModel {
     /// The text that is searched for: what is in the search field, without
     /// the white space around it. Empty when there is no search.
     @ObservationIgnored private var searchText = ""
-    /// The codes of the countries the server found for ``searchText``. Empty
-    /// until it answers.
-    @ObservationIgnored private var foundCodes: Set<String> = []
+    /// The countries the server found for ``searchText``. Empty until it
+    /// answers.
+    @ObservationIgnored private var foundCountries: [Country] = []
     /// Why the server could not be asked for ``searchText``.
     @ObservationIgnored private var searchFailure: CountriesError?
 
     @ObservationIgnored private var hasStarted = false
     @ObservationIgnored private var loadTask: Task<Void, Never>?
+    /// The load under way has to ask the server, whatever the list on hand
+    /// is worth: a pull to refresh, Try Again or Reload started it.
+    @ObservationIgnored private var isForcedLoadUnderWay = false
     /// The search for ``searchText`` that is waiting or under way; `nil` once
     /// the server has answered, and when there is no text.
     @ObservationIgnored private(set) var searchTask: Task<Void, Never>?
@@ -135,9 +138,9 @@ final class CountryListViewModel: ViewModel {
         }
     }
 
-    /// The countries the selected filter and the search let through.
+    /// The countries the search and the selected filter let through.
     private func filtered(_ countries: [Country]) -> [Country] {
-        countries.filter { passesFilter($0) && passesSearch($0) }
+        searched(countries).filter { passesFilter($0) }
     }
 
     private func passesFilter(_ country: Country) -> Bool {
@@ -149,11 +152,24 @@ final class CountryListViewModel: ViewModel {
         }
     }
 
-    /// A search lets a country through when its name contains the text, or
-    /// when the server found it: the server also knows names that the list
-    /// does not hold. Without a search every country passes.
-    private func passesSearch(_ country: Country) -> Bool {
-        !isSearching || country.nameContains(searchText) || foundCodes.contains(country.code)
+    /// What a search makes of the list. A country of the list stays when its
+    /// name contains the text, or when the server found it: the server also
+    /// knows names that the list does not hold. A country the server found
+    /// that is not in the list is added, since the list may be missing
+    /// countries. Without a search it is the whole list.
+    private func searched(_ countries: [Country]) -> [Country] {
+        guard isSearching else { return countries }
+
+        let foundCodes = Set(foundCountries.map(\.code))
+        var shown = countries.filter { $0.nameContains(searchText) || foundCodes.contains($0.code) }
+
+        // A country of the list is shown as the list has it, and one the
+        // server sent twice is one row.
+        var knownCodes = Set(countries.map(\.code))
+        for country in foundCountries where knownCodes.insert(country.code).inserted {
+            shown.append(country)
+        }
+        return shown
     }
 
     /// Offline, the banner says so whatever is on screen. Otherwise, with a
@@ -190,7 +206,10 @@ final class CountryListViewModel: ViewModel {
     func load(forcingRefresh: Bool = false) async {
         // A load that was given up leaves the answer to the one that replaced it.
         defer {
-            if !Task.isCancelled { updateRefreshing(false) }
+            if !Task.isCancelled {
+                isForcedLoadUnderWay = false
+                updateRefreshing(false)
+            }
         }
 
         do {
@@ -221,8 +240,14 @@ final class CountryListViewModel: ViewModel {
     /// Starts a load. One that is still under way is given up, so the newest
     /// request is the one that gets answered: a connection that comes back
     /// while an attempt made without it is still waiting is not lost.
+    /// A load that has to ask the server hands that on to the one that
+    /// replaces it, so the connection coming back during a pull to refresh
+    /// does not turn it into a look at the list on hand.
     /// A search the server could not be asked for is asked again with it.
     private func reload(forcingRefresh: Bool = false) {
+        let forcingRefresh = forcingRefresh || isForcedLoadUnderWay
+        isForcedLoadUnderWay = forcingRefresh
+
         loadTask?.cancel()
         loadTask = Task { await load(forcingRefresh: forcingRefresh) }
 
@@ -256,10 +281,11 @@ final class CountryListViewModel: ViewModel {
         updateSearchIndicator()
     }
 
-    /// Try Again and Reload: the list is asked for again.
+    /// Try Again and Reload: the server is asked for the list. Reload stands
+    /// under an empty list, which can still be valid, so the load is forced.
     private func retry() {
         showLoading()
-        reload()
+        reload(forcingRefresh: true)
     }
 
     /// Pull to refresh: the server is asked even when the list on hand is
@@ -306,7 +332,7 @@ final class CountryListViewModel: ViewModel {
     private func startSearch(after pause: Duration) {
         searchTask?.cancel()
         searchTask = nil
-        foundCodes = []
+        foundCountries = []
         searchFailure = nil
 
         if isSearching {
@@ -334,7 +360,7 @@ final class CountryListViewModel: ViewModel {
             guard !Task.isCancelled else { return }
 
             logger.log(.debug, "The server found \(found.count) countries")
-            foundCodes = Set(found.map(\.code))
+            foundCountries = found
         } catch {
             guard !Task.isCancelled else { return }
 

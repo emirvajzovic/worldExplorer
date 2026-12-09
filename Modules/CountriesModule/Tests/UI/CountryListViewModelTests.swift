@@ -187,6 +187,24 @@ struct CountryListViewModelTests {
         #expect(await eventually { sut.state.names == ["Germany"] })
     }
 
+    /// Reload stands under an empty list, and an empty list can still be
+    /// valid: the server is asked all the same.
+    @Test func reloadAsksTheServerEvenWhenTheEmptyListIsValid() async {
+        let empty = CountrySnapshot(fetchedAt: Self.saved.fetchedAt, countries: [])
+        let repository = StubCountryRepository(cached: empty, isValid: true)
+        await repository.setRefresh(.success([.germany]))
+        TestDependencies.register(repository: repository)
+        let sut = CountryListViewModel()
+        await sut.load()
+        #expect(sut.state.content == .message(.noCountries))
+        #expect(await repository.refreshCallCount == 0)
+
+        sut.trigger(.retry)
+
+        #expect(await eventually { sut.state.names == ["Germany"] })
+        #expect(await repository.refreshCallCount == 1)
+    }
+
     // MARK: - Refresh
 
     /// Pulling the list down asks the server even when the list is still valid.
@@ -453,6 +471,30 @@ struct CountryListViewModelTests {
         #expect(await eventually { sut.state.names == ["Germany"] })
     }
 
+    /// Pull to refresh always asks the server. The load that a returning
+    /// connection starts in its place asks too, although the list is valid.
+    @Test func aConnectionThatComesBackDuringARefreshStillAsksTheServer() async {
+        let repository = StubCountryRepository(cached: Self.saved, isValid: true)
+        let connectivity = StubConnectivityMonitor()
+        let gate = Gate()
+        await repository.setRefresh(.success([.germany]))
+        await repository.holdRefresh(with: gate)
+        TestDependencies.register(repository: repository, connectivity: connectivity)
+        let sut = CountryListViewModel()
+        sut.trigger(.onAppear)
+        #expect(await eventually { sut.state.names == ["France"] })
+        connectivity.send(false)
+        #expect(await eventually { sut.state.banner == .offline })
+        sut.trigger(.refresh)
+        #expect(await eventually { await repository.refreshCallCount == 1 })
+
+        connectivity.send(true)
+
+        #expect(await eventually { await repository.refreshCallCount == 2 })
+        await gate.open()
+        #expect(await eventually { sut.state.names == ["Germany"] && !sut.state.isRefreshing })
+    }
+
     @Test func aConnectionThatWasThereFromTheStartDoesNotLoadAgain() async {
         let repository = StubCountryRepository()
         let connectivity = StubConnectivityMonitor()
@@ -711,6 +753,74 @@ struct CountryListViewModelTests {
 
         await sut.searchTask?.value
         #expect(sut.state.names == ["Germany", "Niger"])
+    }
+
+    /// The list on hand may be missing countries. One the server found is
+    /// shown although the list does not hold it, in its place by name.
+    @Test func aCountryTheServerFoundIsShownEvenWhenTheListDoesNotHoldIt() async {
+        let repository = StubCountryRepository()
+        await repository.setSearch(.success([.germany, .niger]), for: "ger")
+        let sut = await loaded([.canada, .niger], repository: repository)
+
+        sut.trigger(.searchQueryChanged("ger"))
+        #expect(sut.state.names == ["Niger"])
+
+        await sut.searchTask?.value
+        #expect(sut.state.names == ["Germany", "Niger"])
+    }
+
+    @Test func aCountryOnlyTheServerHoldsTakesThePlaceOfTheLoadingIndicator() async {
+        let repository = StubCountryRepository()
+        await repository.setSearch(.success([.germany]), for: "ger")
+        let sut = await loaded([.canada], repository: repository)
+
+        sut.trigger(.searchQueryChanged("ger"))
+        #expect(sut.state.content == .loading)
+
+        await sut.searchTask?.value
+        #expect(sut.state.names == ["Germany"])
+    }
+
+    /// The pages of the server's answer may repeat a country: it is one row.
+    @Test func aCountryTheServerFoundTwiceIsShownOnce() async {
+        let repository = StubCountryRepository()
+        await repository.setSearch(.success([.germany, .germany]), for: "ger")
+        let sut = await loaded([.canada], repository: repository)
+
+        sut.trigger(.searchQueryChanged("ger"))
+        await sut.searchTask?.value
+
+        #expect(sut.state.names == ["Germany"])
+    }
+
+    @Test func theFavoritesFilterAppliesToWhatOnlyTheServerHolds() async {
+        let repository = StubCountryRepository()
+        await repository.setRefresh(.success([.canada]))
+        await repository.setSearch(.success([.germany, .niger]), for: "ger")
+        TestDependencies.register(repository: repository, favorites: StubFavoritesRepository(codes: ["DEU"]))
+        let sut = CountryListViewModel()
+        await sut.load()
+        await sut.loadFavorites()
+        sut.trigger(.filterSelected(id: "favorites"))
+
+        sut.trigger(.searchQueryChanged("ger"))
+        await sut.searchTask?.value
+
+        #expect(sut.state.names == ["Germany"])
+        #expect(sut.state.favoriteNames == ["Germany"])
+    }
+
+    @Test func clearingTheTextTakesAwayWhatOnlyTheServerHeld() async {
+        let repository = StubCountryRepository()
+        await repository.setSearch(.success([.germany]), for: "ger")
+        let sut = await loaded([.canada, .niger], repository: repository)
+        sut.trigger(.searchQueryChanged("ger"))
+        await sut.searchTask?.value
+        #expect(sut.state.names == ["Germany", "Niger"])
+
+        sut.trigger(.searchQueryChanged(""))
+
+        #expect(sut.state.names == ["Canada", "Niger"])
     }
 
     /// No name in the list has the text in it: the server may still find one.

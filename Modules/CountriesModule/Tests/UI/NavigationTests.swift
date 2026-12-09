@@ -114,6 +114,23 @@ struct NavigationTests {
         #expect(germany == nil)
     }
 
+    /// The flow listens to a view model only while there is one. What it kept
+    /// for a detail that left the stack goes when the next screen is built.
+    @Test func theFlowStopsListeningToADetailThatLeftTheStack() throws {
+        TestDependencies.register()
+        let coordinator = CountriesCoordinator()
+        coordinator.connectFlows()
+        let flow = try #require(coordinator.flows.first as? CountriesFlow)
+        coordinator.navigate(to: .countryDetail(code: "DEU"))
+        #expect(Set(flow.subscriptions.keys) == [.detail(code: "DEU")])
+        coordinator.popToRoot()
+        coordinator.syncStore()
+
+        coordinator.navigate(to: .countryDetail(code: "FRA"))
+
+        #expect(Set(flow.subscriptions.keys) == [.detail(code: "FRA")])
+    }
+
     /// A detail built again after it left the stack still leads somewhere.
     @Test func aDetailThatComesBackStillPushesItsBorders() throws {
         TestDependencies.register()

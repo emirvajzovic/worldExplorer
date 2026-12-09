@@ -52,8 +52,10 @@ struct CountryPageDTO: Decodable, Sendable {
         CountriesPage(
             countries: objects.compactMap { $0.toDomain() },
             receivedCount: receivedCount,
-            // An empty page ends the list even if the server says there is more.
-            hasMore: hasMore && !objects.isEmpty
+            // A page without a record ends the list even if the server says
+            // there is more. Records that could not be read are records: the
+            // list goes on after them.
+            hasMore: hasMore && receivedCount > 0
         )
     }
 }

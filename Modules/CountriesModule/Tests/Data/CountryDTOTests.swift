@@ -56,6 +56,14 @@ struct CountryDTOTests {
         #expect(page == CountriesPage(countries: [], receivedCount: 0, hasMore: false))
     }
 
+    /// The server sent records, so the list goes on after them: ending it
+    /// here would pass the pages before this one off as the whole list.
+    @Test func aPageOfRecordsThatCannotBeReadIsNotTheLastWhenTheServerSaysMore() throws {
+        let page = try decode(Self.page(objects: [#""not a country""#, #"{"population":"many"}"#], more: true)).toPage()
+
+        #expect(page == CountriesPage(countries: [], receivedCount: 2, hasMore: true))
+    }
+
     /// The next page starts after everything the server sent, usable or not.
     @Test func aPageCountsEveryRecordTheServerSent() throws {
         let objects = [#""not a country""#, #"{"names":{"common":"No code"}}"#, Self.canada]
@@ -86,7 +94,7 @@ struct CountryDTOTests {
         ))
     }
 
-    @Test func normalisesCodesToUppercase() throws {
+    @Test func normalizesCodesToUppercase() throws {
         let json = #"{"names":{"common":"Canada"},"codes":{"alpha_2":"ca","alpha_3":"can"},"borders":["usa"]}"#
         let country = try #require(try decode(Self.page(objects: [json], more: false)).objects.first?.toDomain())
 

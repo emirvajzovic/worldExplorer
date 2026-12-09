@@ -459,6 +459,32 @@ struct StandardCountryRepositoryTests {
         #expect(await network.requests.count == 2)
     }
 
+    @Test func aPageOfRecordsThatCannotBeReadWhileTheServerSaysMoreFailsTheRefresh() async throws {
+        let network = ScriptedNetworkProvider(
+            .page([.afghanistan], more: true),
+            .json(Self.unreadablePage),
+            .page([.canada])
+        )
+        let sut = makeSUT(network)
+
+        #expect(await refreshFailure(of: sut)?.reason == .invalidResponse)
+        #expect(await network.requests.count == 2)
+    }
+
+    /// A server that changes the shape of its records must not empty the list.
+    @Test func aFirstPageOfRecordsThatCannotBeReadKeepsTheSavedCountriesAndTheValidList() async throws {
+        let network = ScriptedNetworkProvider(
+            .page([.canada, .france, .germany]),
+            .json(Self.unreadablePage)
+        )
+        let sut = makeSUT(network)
+        let saved = try #require(try await refresh(sut).last)
+
+        #expect(await refreshFailure(of: sut)?.reason == .invalidResponse)
+
+        #expect(await sut.cachedSnapshot() == CachedSnapshot(snapshot: saved, isValid: true))
+    }
+
     @Test func aRepeatedPageKeepsTheSavedCountriesAndTheValidList() async throws {
         let network = ScriptedNetworkProvider(
             .page([.canada, .france, .germany]),
@@ -748,6 +774,9 @@ struct StandardCountryRepositoryTests {
 
     /// Germany as the server might have it a moment after the list was fetched.
     private static let renamedGermany = Country.fixture("DEU", name: "Deutschland", alpha2Code: "DE", flagEmoji: "🇩🇪")
+
+    /// A page whose records are not of the shape the app reads, with more to come.
+    private static let unreadablePage = #"{"data":{"objects":[{"population":"many"},{"population":"more"}],"meta":{"more":true}}}"#
 
     /// Runs a refresh to its end and gives the list after every page.
     @discardableResult
