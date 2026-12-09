@@ -24,6 +24,8 @@ struct CountryDetailViewState: ViewState, Equatable {
     /// The small indicator beside the header is shown: the country is shown
     /// as the device holds it, and the server has not answered yet.
     var showsRefreshIndicator = false
+    /// Each new value asks again for a flag's picture that could not be had.
+    var imageRetry = 0
 }
 
 // MARK: - Presentation objects

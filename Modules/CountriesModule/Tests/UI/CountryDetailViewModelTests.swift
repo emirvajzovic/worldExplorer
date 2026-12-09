@@ -29,6 +29,7 @@ struct CountryDetailViewModelTests {
         #expect(sut.state.banner == nil)
         #expect(sut.state.favorite == nil)
         #expect(!sut.state.showsRefreshIndicator)
+        #expect(sut.state.imageRetry == 0)
     }
 
     @Test func showsTheServersCountry() async {
@@ -212,6 +213,124 @@ struct CountryDetailViewModelTests {
         sut.trigger(.onAppear)
 
         #expect(await eventually { sut.state.isFavorite == true })
+    }
+
+    // MARK: - Reconnecting
+
+    @Test func theCountryIsAskedForAgainWhenTheConnectionComesBack() async {
+        let repository = StubCountryRepository(cached: Self.saved([Self.savedGermany]))
+        let connectivity = StubConnectivityMonitor()
+        await repository.setCountry(.failure(.offline), .success(Self.freshGermany), for: "DEU")
+        TestDependencies.register(repository: repository, connectivity: connectivity)
+        let sut = CountryDetailViewModel(code: "DEU")
+        sut.trigger(.onAppear)
+        #expect(await eventually { sut.state.banner == .offline })
+
+        connectivity.send(false)
+        connectivity.send(true)
+
+        #expect(await eventually { sut.state.officialName == "Federal Republic of Germany" })
+        #expect(sut.state.banner == nil)
+        #expect(await repository.requestedCodes == ["DEU", "DEU"])
+    }
+
+    /// A refresh that failed for want of a connection is no longer the news
+    /// once the connection is back, even before the server has answered.
+    @Test func theBannerOfAnOfflineRefreshGoesAsSoonAsTheConnectionComesBack() async {
+        let repository = StubCountryRepository(cached: Self.saved([Self.savedGermany]))
+        let connectivity = StubConnectivityMonitor()
+        let gate = Gate()
+        await repository.setCountry(.failure(.offline), .success(Self.freshGermany), for: "DEU")
+        TestDependencies.register(repository: repository, connectivity: connectivity)
+        let sut = CountryDetailViewModel(code: "DEU")
+        sut.trigger(.onAppear)
+        #expect(await eventually { sut.state.banner == .offline })
+        await repository.holdCountry("DEU", with: gate)
+
+        connectivity.send(false)
+        connectivity.send(true)
+
+        #expect(await eventually { await repository.requestedCodes.count == 2 })
+        #expect(sut.state.banner == nil)
+        #expect(sut.state.officialName == "Germany")
+        #expect(await eventually { sut.state.showsRefreshIndicator })
+
+        await gate.open()
+        await sut.loadTask?.value
+        #expect(sut.state.officialName == "Federal Republic of Germany")
+        #expect(!sut.state.showsRefreshIndicator)
+    }
+
+    @Test func aCountryThatCouldNotBeLoadedIsAskedForAgainWhenTheConnectionComesBack() async {
+        let repository = StubCountryRepository()
+        let connectivity = StubConnectivityMonitor()
+        await repository.setCountry(.failure(.offline), .success(Self.freshGermany), for: "DEU")
+        TestDependencies.register(repository: repository, connectivity: connectivity)
+        let sut = CountryDetailViewModel(code: "DEU")
+        sut.trigger(.onAppear)
+        #expect(await eventually { sut.state.message == .failure(.offline) })
+
+        connectivity.send(false)
+        connectivity.send(true)
+
+        #expect(await eventually { sut.state.name == "Germany" })
+        #expect(sut.state.banner == nil)
+    }
+
+    /// The flag's picture could not be had without a connection either. A
+    /// country of the valid list is read again, and the server is not asked.
+    @Test func theFlagIsAskedForAgainWhenTheConnectionComesBack() async {
+        let repository = StubCountryRepository(cached: Self.saved([Self.savedGermany]), isValid: true)
+        let connectivity = StubConnectivityMonitor()
+        TestDependencies.register(repository: repository, connectivity: connectivity)
+        let sut = CountryDetailViewModel(code: "DEU")
+        sut.trigger(.onAppear)
+        #expect(await eventually { sut.state.name == "Germany" })
+
+        connectivity.send(false)
+        connectivity.send(true)
+
+        #expect(await eventually { sut.state.imageRetry == 1 })
+        await sut.loadTask?.value
+        #expect(sut.state.name == "Germany")
+        #expect(await repository.requestedCodes.isEmpty)
+    }
+
+    @Test func aConnectionThatWasThereFromTheStartDoesNotAskAgain() async {
+        let repository = StubCountryRepository()
+        let connectivity = StubConnectivityMonitor()
+        await repository.setCountry(.success(Self.freshGermany), for: "DEU")
+        TestDependencies.register(repository: repository, connectivity: connectivity)
+        let sut = CountryDetailViewModel(code: "DEU")
+        sut.trigger(.onAppear)
+        #expect(await eventually { sut.state.name == "Germany" })
+
+        connectivity.send(true)
+        connectivity.finish()
+        try? await Task.sleep(for: .milliseconds(50))
+
+        #expect(await repository.requestedCodes == ["DEU"])
+        #expect(sut.state.imageRetry == 0)
+    }
+
+    /// Losing the connection asks for nothing: what failed without it is
+    /// asked for when it comes back.
+    @Test func losingTheConnectionAsksForNothing() async {
+        let repository = StubCountryRepository()
+        let connectivity = StubConnectivityMonitor()
+        await repository.setCountry(.success(Self.freshGermany), for: "DEU")
+        TestDependencies.register(repository: repository, connectivity: connectivity)
+        let sut = CountryDetailViewModel(code: "DEU")
+        sut.trigger(.onAppear)
+        #expect(await eventually { sut.state.name == "Germany" })
+
+        connectivity.send(true)
+        connectivity.send(false)
+        connectivity.finish()
+        try? await Task.sleep(for: .milliseconds(50))
+
+        #expect(await repository.requestedCodes == ["DEU"])
+        #expect(sut.state.imageRetry == 0)
     }
 
     // MARK: - Favorite

@@ -93,7 +93,7 @@ where VM.State == CountryDetailViewState, VM.Event == CountryDetailViewEvent {
     /// still being asked about the country shown.
     private func header(_ header: CountryDetailViewState.Header) -> some View {
         StyleDetailHeader(title: header.name, subtitle: header.officialName) {
-            FlagView(flag: header.flag, size: .large)
+            FlagView(flag: header.flag, size: .large, retry: viewModel.state.imageRetry)
         }
         .overlay(alignment: .topTrailing) {
             if viewModel.state.showsRefreshIndicator {
@@ -205,7 +205,7 @@ where VM.State == CountryDetailViewState, VM.Event == CountryDetailViewEvent {
         if case let .details(details) = viewModel.state.content {
             let isShown = headerBottom <= barBottom
             StyleDetailHeader(title: details.header.name, subtitle: details.header.officialName, size: .compact) {
-                FlagView(flag: details.header.flag, size: .small)
+                FlagView(flag: details.header.flag, size: .small, retry: viewModel.state.imageRetry)
             }
             .opacity(isShown ? 1 : .zero)
             .accessibilityHidden(!isShown)

@@ -31,6 +31,7 @@ final class CountryDetailViewModel: ViewModel {
     @ObservationIgnored @Injected private var fetchFavorites: any FetchFavoritesUseCase
     @ObservationIgnored @Injected private var addToFavorites: any AddToFavoritesUseCase
     @ObservationIgnored @Injected private var removeFromFavorites: any RemoveFromFavoritesUseCase
+    @ObservationIgnored @Injected private var observeConnectivity: any ObserveConnectivityUseCase
     @ObservationIgnored @Injected private var logger: any Logger
 
     // MARK: - Domain data
@@ -46,15 +47,22 @@ final class CountryDetailViewModel: ViewModel {
     @ObservationIgnored private var isAskingServer = false
     /// Whether the country is a favorite; nil until the favorites were read.
     @ObservationIgnored private var isFavorite: Bool?
+    /// The device cannot reach the network.
+    @ObservationIgnored private var isOffline = false
 
     @ObservationIgnored private var hasStarted = false
     @ObservationIgnored private(set) var loadTask: Task<Void, Never>?
     /// The last change of the favorite that was asked for. Each change waits
     /// for the one before, so they are saved in the order they were made.
     @ObservationIgnored private(set) var favoriteTask: Task<Void, Never>?
+    @ObservationIgnored private var connectivityTask: Task<Void, Never>?
 
     init(code: String) {
         self.code = code
+    }
+
+    deinit {
+        connectivityTask?.cancel()
     }
 
     func trigger(_ event: CountryDetailViewEvent) {
@@ -249,13 +257,45 @@ final class CountryDetailViewModel: ViewModel {
 
     // MARK: - Start
 
-    /// The first appearance loads the country. Coming back to the screen does
+    /// The first appearance loads the country and starts listening for the
+    /// connection going away and coming back. Coming back to the screen does
     /// not load it again.
     private func start() {
         guard !hasStarted else { return }
         hasStarted = true
 
         reload()
+
+        let connectivity = observeConnectivity.execute()
+        connectivityTask = Task { [weak self] in
+            for await isOnline in connectivity {
+                self?.updateConnectivity(isOnline: isOnline)
+            }
+        }
+    }
+
+    // MARK: - Connectivity
+
+    /// A connection that comes back asks for the country again, and for the
+    /// flag's picture if it could not be had. Being online from the start is
+    /// not coming back.
+    private func updateConnectivity(isOnline: Bool) {
+        let hasReturned = isOnline && isOffline
+        isOffline = !isOnline
+        guard hasReturned else { return }
+
+        // A refresh that failed for want of a connection is no longer the news.
+        if refreshFailure?.reason == .offline {
+            refreshFailure = nil
+            updateBanner()
+        }
+        retryImage()
+        reload()
+    }
+
+    /// The flags whose picture could not be had ask for it again.
+    private func retryImage() {
+        state.imageRetry += 1
     }
 }
 
