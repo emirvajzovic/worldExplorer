@@ -5,7 +5,9 @@ public protocol CountryRepository: Sendable {
     func cachedSnapshot() async -> CachedSnapshot?
     /// Fetches the list from the network page by page. Each page is merged into
     /// the saved list and saved, and the stream gives the list as it then stands;
-    /// it ends after the last page, and the list is valid from then on.
+    /// it ends after the last page, and the list is valid from then on. A valid
+    /// list stays the cached one until then, also when the refresh fails or
+    /// is given up.
     /// Countries the server no longer has leave the saved list with the last page.
     /// Fails with a ``CountriesError``, or `CancellationError`.
     func refreshSnapshot() -> AsyncThrowingStream<CountrySnapshot, any Error>

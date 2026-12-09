@@ -158,12 +158,39 @@ struct StandardCountryRepositoryTests {
 
     /// The database's list is shown while offline, and the network is asked again at the next chance.
     @Test func theSavedListInTheCacheIsNotValid() async throws {
-        let sut = makeSUT(ScriptedNetworkProvider(.page([.germany]), .offline))
-        let saved = try #require(try await refresh(sut).last)
+        let database = CountriesDatabase.makeProvider(storage: .memory)
+        let first = makeSUT(ScriptedNetworkProvider(.page([.germany])), database: database)
+        let saved = try #require(try await refresh(first).last)
+        let sut = makeSUT(ScriptedNetworkProvider(.offline), database: database)
 
         #expect(await refreshFailure(of: sut)?.reason == .offline)
 
         #expect(await sut.cachedSnapshot() == CachedSnapshot(snapshot: saved, isValid: false))
+    }
+
+    /// A valid list stays until a complete one replaces it.
+    @Test func anOfflineRefreshKeepsTheValidList() async throws {
+        let cache = StandardCache(policy: TTLPolicy(ttl: 600))
+        let sut = makeSUT(ScriptedNetworkProvider(.page([.germany]), .offline), cache: cache)
+        let saved = try #require(try await refresh(sut).last)
+
+        #expect(await refreshFailure(of: sut)?.reason == .offline)
+
+        let cached: CachedCountries? = await cache.value(forKey: StandardCountryRepository.cacheKey)
+        #expect(cached == CachedCountries(snapshot: saved, source: .network))
+        #expect(await sut.cachedSnapshot() == CachedSnapshot(snapshot: saved, isValid: true))
+    }
+
+    @Test func anOfflineRefreshAfterTheValidListExpiredPutsTheSavedListInTheCache() async throws {
+        let cache = StandardCache(policy: TTLPolicy(ttl: 0.05))
+        let sut = makeSUT(ScriptedNetworkProvider(.page([.germany]), .offline), cache: cache)
+        let saved = try #require(try await refresh(sut).last)
+        try await Task.sleep(for: .milliseconds(150))
+
+        #expect(await refreshFailure(of: sut)?.reason == .offline)
+
+        let cached: CachedCountries? = await cache.value(forKey: StandardCountryRepository.cacheKey)
+        #expect(cached == CachedCountries(snapshot: saved, source: .database))
     }
 
     @Test func anOfflineRefreshWithNothingSavedLeavesTheCacheEmpty() async {
@@ -176,11 +203,24 @@ struct StandardCountryRepositoryTests {
         #expect(await sut.cachedSnapshot() == nil)
     }
 
-    /// Only being offline puts the database's list in the cache.
-    @Test func aRefreshThatFailsForAnotherReasonLeavesTheCacheEmptyAndTheSavedList() async throws {
-        let cache = StandardCache()
+    @Test func aRefreshThatFailsForAnotherReasonKeepsTheValidList() async throws {
+        let cache = StandardCache(policy: TTLPolicy(ttl: 600))
         let sut = makeSUT(ScriptedNetworkProvider(.page([.germany]), .status(503)), cache: cache)
         let saved = try #require(try await refresh(sut).last)
+
+        #expect(await refreshFailure(of: sut) == CountriesError(reason: .server, detail: "HTTP 503"))
+
+        let cached: CachedCountries? = await cache.value(forKey: StandardCountryRepository.cacheKey)
+        #expect(cached == CachedCountries(snapshot: saved, source: .network))
+    }
+
+    /// Only being offline puts the database's list in the cache.
+    @Test func aRefreshThatFailsForAnotherReasonPutsNothingInTheCache() async throws {
+        let database = CountriesDatabase.makeProvider(storage: .memory)
+        let first = makeSUT(ScriptedNetworkProvider(.page([.germany])), database: database)
+        let saved = try #require(try await refresh(first).last)
+        let cache = StandardCache()
+        let sut = makeSUT(ScriptedNetworkProvider(.status(503)), database: database, cache: cache)
 
         #expect(await refreshFailure(of: sut) == CountriesError(reason: .server, detail: "HTTP 503"))
 
@@ -272,23 +312,41 @@ struct StandardCountryRepositoryTests {
             .page([renamed], more: true),
             .page([.france])
         )
+        let sut = makeSUT(network)
+        let saved = try #require(try await refresh(sut).last)
+
+        let snapshots = try await refresh(sut)
+
+        // The first page replaces Germany; France, not yet fetched again, stays.
+        // Most of the list is still from the earlier fetch, and says so.
+        #expect(snapshots.first == CountrySnapshot(fetchedAt: saved.fetchedAt, countries: [renamed, .france]))
+        let last = try #require(snapshots.last)
+        #expect(last.countries == [renamed, .france])
+        #expect(last.fetchedAt > saved.fetchedAt)
+    }
+
+    /// The valid list stays in the cache until the refresh's last page replaces it.
+    @Test func aValidListStaysWhileARefreshRuns() async throws {
+        let renamed = Country.fixture("DEU", name: "Deutschland")
+        let network = ScriptedNetworkProvider(
+            .page([.germany, .france]),
+            .page([renamed], more: true),
+            .page([.france])
+        )
         let gate = Gate()
         await network.holdRequest(at: 2, with: gate)
         let sut = makeSUT(network)
         let saved = try #require(try await refresh(sut).last)
 
         let refreshing = Task { try await refresh(sut) }
+        #expect(await eventually { await network.requests.count == 3 })
 
-        // The first page replaces Germany; France, not yet fetched again, stays.
-        #expect(await eventually { await sut.cachedSnapshot()?.snapshot.countries == [renamed, .france] })
-        // Most of the list is still from the earlier fetch, and says so.
-        #expect(await sut.cachedSnapshot()?.snapshot.fetchedAt == saved.fetchedAt)
+        #expect(await sut.cachedSnapshot() == CachedSnapshot(snapshot: saved, isValid: true))
 
         await gate.open()
         let last = try #require(try await refreshing.value.last)
 
-        #expect(last.countries == [renamed, .france])
-        #expect(last.fetchedAt > saved.fetchedAt)
+        #expect(await sut.cachedSnapshot() == CachedSnapshot(snapshot: last, isValid: true))
     }
 
     @Test func aCountryTheServerNoLongerHasLeavesWithTheLastPage() async throws {
@@ -307,18 +365,20 @@ struct StandardCountryRepositoryTests {
     }
 
     @Test func aFailureOnALaterPageKeepsThePagesBeforeItAndTheSavedCountries() async throws {
+        let database = CountriesDatabase.makeProvider(storage: .memory)
         let network = ScriptedNetworkProvider(
             .page([.france, .germany]),
             .page([.canada], more: true),
             .offline
         )
-        let sut = makeSUT(network)
+        let sut = makeSUT(network, database: database)
         _ = try await refresh(sut)
 
         #expect(await refreshFailure(of: sut)?.reason == .offline)
 
-        #expect(await sut.cachedSnapshot()?.snapshot.countries == [.france, .germany, .canada])
-        #expect(await sut.cachedSnapshot()?.isValid == false)
+        let relaunched = makeSUT(ScriptedNetworkProvider(), database: database)
+        #expect(await relaunched.cachedSnapshot()?.snapshot.countries == [.france, .germany, .canada])
+        #expect(await relaunched.cachedSnapshot()?.isValid == false)
     }
 
     @Test func aRefreshThatIsGivenUpSavesNoMorePages() async throws {
@@ -335,6 +395,22 @@ struct StandardCountryRepositoryTests {
 
         #expect(await sut.cachedSnapshot()?.snapshot.countries == [.afghanistan])
         #expect(await sut.cachedSnapshot()?.isValid == false)
+    }
+
+    @Test func aRefreshThatIsGivenUpKeepsTheValidList() async throws {
+        let gate = Gate()
+        let network = ScriptedNetworkProvider(.page([.germany]), .page([.afghanistan], more: true), .page([.canada]))
+        await network.holdRequest(at: 2, with: gate)
+        let sut = makeSUT(network)
+        let saved = try #require(try await refresh(sut).last)
+
+        let refreshing = Task { try await refresh(sut) }
+        #expect(await eventually { await network.requests.count == 3 })
+        refreshing.cancel()
+        await gate.open()
+        _ = try? await refreshing.value
+
+        #expect(await sut.cachedSnapshot() == CachedSnapshot(snapshot: saved, isValid: true))
     }
 
     // MARK: - Search
@@ -432,9 +508,11 @@ struct StandardCountryRepositoryTests {
 
     /// The database's list, cached while offline, stays not valid.
     @Test func aCountryKeepsTheSourceOfTheCachedList() async throws {
+        let database = CountriesDatabase.makeProvider(storage: .memory)
+        let first = makeSUT(ScriptedNetworkProvider(.page([.germany])), database: database)
+        let saved = try #require(try await refresh(first).last)
         let cache = StandardCache()
-        let sut = makeSUT(ScriptedNetworkProvider(.page([.germany]), .offline, .page([Self.renamedGermany])), cache: cache)
-        let saved = try #require(try await refresh(sut).last)
+        let sut = makeSUT(ScriptedNetworkProvider(.offline, .page([Self.renamedGermany])), database: database, cache: cache)
         #expect(await refreshFailure(of: sut)?.reason == .offline)
 
         _ = try await sut.fetchCountry(code: "DEU")

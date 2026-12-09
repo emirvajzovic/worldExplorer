@@ -12,8 +12,10 @@ import SwiftData
 ///
 /// The cache registered as ``CountriesCacheName/snapshot`` holds one list. A
 /// complete answer of the network goes into it and is valid until the cache's
-/// policy expires it. When the device is offline the database's list goes into
-/// it instead, and is not valid: the network is asked again at the next chance.
+/// policy expires it; a refresh that runs, fails or is given up leaves it
+/// there, and only the next complete answer replaces it. When the device is
+/// offline and the cache holds no valid list, the database's list goes into
+/// it, and is not valid: the network is asked again at the next chance.
 /// When the cache gives nothing, the database's list is what there is to show.
 /// A country fetched on its own takes the place of its record in the cached
 /// list; the database keeps the record of the list's last refresh.
@@ -90,15 +92,15 @@ public actor StandardCountryRepository: CountryRepository {
     /// that stops partway never leaves less than there was. It also keeps the
     /// time of the earlier fetch, since most of it is still from then.
     ///
-    /// The cache is emptied first and filled at the end: with the whole list
-    /// after the last page, or with what the database holds when the device
-    /// turns out to be offline.
+    /// The cache keeps the list it holds until the last page replaces it with
+    /// the whole list, so a refresh that fails or is given up leaves a valid
+    /// list where it was. When the device turns out to be offline and the
+    /// cache holds no valid list, what the database holds goes into it.
     private func sync(into continuation: AsyncThrowingStream<CountrySnapshot, any Error>.Continuation) async throws {
         logger.log(.debug, "Refreshing the list from the network")
         let saved = await savedSnapshot()
         var latest = saved
         refreshCount += 1
-        await cache.removeValue(forKey: Self.cacheKey)
 
         do {
             var countries = saved?.countries ?? []
@@ -147,7 +149,8 @@ public actor StandardCountryRepository: CountryRepository {
             }
         } catch let error as CountriesError where error.reason == .offline {
             logger.log(.debug, "Refresh stopped: the device is offline")
-            if let latest {
+            let keepsValidList = await holdsValidList()
+            if let latest, !keepsValidList {
                 await cache.insert(CachedCountries(snapshot: latest, source: .database), forKey: Self.cacheKey)
             }
             throw error
@@ -186,6 +189,12 @@ public actor StandardCountryRepository: CountryRepository {
 // MARK: - Cache
 
 private extension StandardCountryRepository {
+    /// The cache holds a complete answer of the network that has not expired.
+    func holdsValidList() async -> Bool {
+        let cached: CachedCountries? = await cache.value(forKey: Self.cacheKey)
+        return cached?.source == .network
+    }
+
     /// Puts the server's newer record of a country in place of the one the
     /// cached list holds, and puts the list back otherwise as it was: the same
     /// order, time and source. The cache's policy counts the list's time again
