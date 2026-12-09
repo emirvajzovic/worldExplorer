@@ -9,6 +9,9 @@ import Foundation
 /// the retired API versions answer that way, with `"data": null`.
 struct CountryPageDTO: Decodable, Sendable {
     let objects: [CountryDTO]
+    /// The length of `objects` as the server sent it, with the elements that
+    /// are not countries.
+    let receivedCount: Int
     let hasMore: Bool
 
     private enum RootKeys: String, CodingKey {
@@ -35,7 +38,9 @@ struct CountryPageDTO: Decodable, Sendable {
     init(from decoder: any Decoder) throws {
         let root = try decoder.container(keyedBy: RootKeys.self)
         let data = try root.nestedContainer(keyedBy: DataKeys.self, forKey: .data)
-        objects = try data.decode([Lossy].self, forKey: .objects).compactMap(\.country)
+        let elements = try data.decode([Lossy].self, forKey: .objects)
+        objects = elements.compactMap(\.country)
+        receivedCount = elements.count
 
         let meta = try? data.nestedContainer(keyedBy: MetaKeys.self, forKey: .meta)
         hasMore = (try? meta?.decodeIfPresent(Bool.self, forKey: .more)) ?? false
@@ -46,6 +51,7 @@ struct CountryPageDTO: Decodable, Sendable {
     func toPage() -> CountriesPage {
         CountriesPage(
             countries: objects.compactMap { $0.toDomain() },
+            receivedCount: receivedCount,
             // An empty page ends the list even if the server says there is more.
             hasMore: hasMore && !objects.isEmpty
         )

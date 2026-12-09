@@ -53,7 +53,16 @@ struct CountryDTOTests {
     @Test func anEmptyPageIsTheLastEvenIfTheServerSaysMore() throws {
         let page = try decode(Self.page(objects: [], more: true)).toPage()
 
-        #expect(page == CountriesPage(countries: [], hasMore: false))
+        #expect(page == CountriesPage(countries: [], receivedCount: 0, hasMore: false))
+    }
+
+    /// The next page starts after everything the server sent, usable or not.
+    @Test func aPageCountsEveryRecordTheServerSent() throws {
+        let objects = [#""not a country""#, #"{"names":{"common":"No code"}}"#, Self.canada]
+        let page = try decode(Self.page(objects: objects, more: true)).toPage()
+
+        #expect(page.countries.map(\.code) == ["CAN"])
+        #expect(page.receivedCount == 3)
     }
 
     // MARK: - Country

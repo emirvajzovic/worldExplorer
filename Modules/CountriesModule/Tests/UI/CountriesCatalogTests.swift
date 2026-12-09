@@ -32,6 +32,11 @@ struct CountriesCatalogTests {
         #expect(String(localized: .bannerRefreshFailedMessage) == "Showing saved countries.")
     }
 
+    @Test func theBannerOfAListThatIsNotCompleteSaysThatCountriesAreMissing() {
+        #expect(String(localized: .bannerIncompleteTitle) == "Can’t load all countries")
+        #expect(String(localized: .bannerIncompleteMessage) == "Showing the ones loaded so far.")
+    }
+
     /// The words of the detail screen's design, as the catalog holds them.
     @Test func theDetailsTextIsTheTextOfTheDesign() {
         #expect(String(localized: .detailPopulation) == "Population")

@@ -217,6 +217,42 @@ struct CountryListViewModelStateTests {
         ))
     }
 
+    /// The first pages arrived and a later one did not: what is on screen is
+    /// a part of the list, and is not passed off as a saved one.
+    @Test(arguments: [CountriesError.unauthorized, .server, CountriesError(reason: .invalidResponse, detail: "broken")])
+    func aListThatCouldNotBeLoadedInFullSaysThatCountriesAreMissing(error: CountriesError) async {
+        let sut = await loadedInPart(because: error)
+
+        #expect(sut.state.banner == .incompleteList)
+        #expect(sut.state.banner == CountryListViewState.Banner(
+            icon: .info,
+            title: "Can’t load all countries",
+            message: "Showing the ones loaded so far."
+        ))
+    }
+
+    /// Offline, the banner already says that the list refreshes on its own.
+    @Test func aListThatCouldNotBeLoadedInFullOfflineSaysOffline() async {
+        let sut = await loadedInPart(because: .offline)
+
+        #expect(sut.state.banner == .offline)
+    }
+
+    @Test func aSavedListThatIsNotCompleteAndCouldNotBeRefreshedSaysThatCountriesAreMissing() async {
+        let repository = StubCountryRepository(cached: CountrySnapshot(
+            fetchedAt: Date(timeIntervalSince1970: 1_700_000_000),
+            countries: [.germany],
+            isComplete: false
+        ))
+        await repository.setRefresh(.failure(.server))
+        TestDependencies.register(repository: repository)
+        let sut = CountryListViewModel()
+
+        await sut.load()
+
+        #expect(sut.state.banner == .incompleteList)
+    }
+
     @Test func thereIsNoBannerWithoutAList() async {
         let repository = StubCountryRepository()
         await repository.setRefresh(.failure(.offline))
@@ -353,6 +389,18 @@ struct CountryListViewModelStateTests {
         let sut = CountryListViewModel()
         await sut.load()
         await sut.loadFavorites()
+        return sut
+    }
+
+    /// A view model that shows the first page of a list whose next page failed,
+    /// with nothing saved before.
+    private func loadedInPart(because error: CountriesError) async -> CountryListViewModel {
+        let repository = StubCountryRepository()
+        await repository.setRefreshPages([[.germany]], thenFailing: error)
+        TestDependencies.register(repository: repository)
+
+        let sut = CountryListViewModel()
+        await sut.load()
         return sut
     }
 

@@ -113,6 +113,14 @@ extension CountryListViewState.Banner {
         )
     }
 
+    static var incompleteList: CountryListViewState.Banner {
+        CountryListViewState.Banner(
+            icon: .info,
+            title: String(localized: .bannerIncompleteTitle),
+            message: String(localized: .bannerIncompleteMessage)
+        )
+    }
+
     static var refreshFailed: CountryListViewState.Banner {
         CountryListViewState.Banner(
             icon: .info,

@@ -123,7 +123,11 @@ struct FetchCountriesUseCaseTests {
 
         let (updates, error) = await collect(sut.execute())
 
-        #expect(updates == [.fresh(Self.fresh([.germany])), .fresh(Self.fresh([.germany, .france]))])
+        // Only the last page makes the list complete.
+        #expect(updates == [
+            .fresh(Self.fresh([.germany], isComplete: false)),
+            .fresh(Self.fresh([.germany, .france])),
+        ])
         #expect(error == nil)
     }
 
@@ -135,7 +139,19 @@ struct FetchCountriesUseCaseTests {
 
         let (updates, error) = await collect(sut.execute())
 
-        #expect(updates == [.fresh(Self.fresh([.germany])), .refreshFailed(.offline)])
+        #expect(updates == [.fresh(Self.fresh([.germany], isComplete: false)), .refreshFailed(.offline)])
+        #expect(error == nil)
+    }
+
+    /// A list that was complete stays so while its pages are fetched again.
+    @Test func aCompleteSavedListStaysCompleteWhenItsRefreshStopsPartway() async {
+        let repository = StubCountryRepository(cached: Self.saved)
+        await repository.setRefreshPages([[.germany]], thenFailing: .server)
+        let sut = makeSUT(repository)
+
+        let (updates, error) = await collect(sut.execute())
+
+        #expect(updates == [.saved(Self.saved), .fresh(Self.fresh([.germany])), .refreshFailed(.server)])
         #expect(error == nil)
     }
 
@@ -147,8 +163,8 @@ struct FetchCountriesUseCaseTests {
         return StandardFetchCountriesUseCase()
     }
 
-    private static func fresh(_ countries: [Country]) -> CountrySnapshot {
-        CountrySnapshot(fetchedAt: StubCountryRepository.refreshDate, countries: countries)
+    private static func fresh(_ countries: [Country], isComplete: Bool = true) -> CountrySnapshot {
+        CountrySnapshot(fetchedAt: StubCountryRepository.refreshDate, countries: countries, isComplete: isComplete)
     }
 
     private func collect(

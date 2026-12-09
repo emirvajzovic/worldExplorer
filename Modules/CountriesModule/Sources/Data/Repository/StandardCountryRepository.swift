@@ -90,7 +90,13 @@ public actor StandardCountryRepository: CountryRepository {
     ///
     /// Until the last page the list keeps the countries saved before, so a sync
     /// that stops partway never leaves less than there was. It also keeps the
-    /// time of the earlier fetch, since most of it is still from then.
+    /// time of the earlier fetch, since most of it is still from then. A list
+    /// started from nothing is not complete until its last page; one that was
+    /// complete stays so.
+    ///
+    /// Each page starts after the records the server has sent so far. A page
+    /// that brings nothing new while the server says there is more fails the
+    /// sync: see `checkForNewCountries(in:at:after:)`.
     ///
     /// The cache keeps the list it holds until the last page replaces it with
     /// the whole list, so a refresh that fails or is given up leaves a valid
@@ -117,6 +123,7 @@ public actor StandardCountryRepository: CountryRepository {
                 let page = try await fetchCountriesPage(offset: offset)
                 try Task.checkCancellation()
                 logger.log(.debug, "Fetched \(page.countries.count) countries at offset \(offset)")
+                try checkForNewCountries(in: page, at: offset, after: fetchedCodes)
 
                 for country in page.countries {
                     fetchedCodes.insert(country.code)
@@ -127,7 +134,7 @@ public actor StandardCountryRepository: CountryRepository {
                         countries.append(country)
                     }
                 }
-                offset += CountriesAPI.pageSize
+                offset += page.receivedCount
                 hasMore = page.hasMore
 
                 let fetchedAt: Date
@@ -138,7 +145,11 @@ public actor StandardCountryRepository: CountryRepository {
                     fetchedAt = Date()
                 }
 
-                let snapshot = CountrySnapshot(fetchedAt: fetchedAt, countries: countries)
+                let snapshot = CountrySnapshot(
+                    fetchedAt: fetchedAt,
+                    countries: countries,
+                    isComplete: !hasMore || saved?.isComplete == true
+                )
                 await save(snapshot)
                 latest = snapshot
                 if !hasMore {
@@ -159,13 +170,17 @@ public actor StandardCountryRepository: CountryRepository {
 
     public func searchCountries(named query: String) async throws -> [Country] {
         var countries: [Country] = []
+        var foundCodes: Set<String> = []
         var offset = 0
         var hasMore = true
 
         while hasMore {
             let page = try await fetchPage(.searchCountries(query: query, offset: offset))
+            try checkForNewCountries(in: page, at: offset, after: foundCodes)
+
             countries += page.countries
-            offset += CountriesAPI.pageSize
+            foundCodes.formUnion(page.countries.map(\.code))
+            offset += page.receivedCount
             hasMore = page.hasMore
         }
 
@@ -197,8 +212,8 @@ private extension StandardCountryRepository {
 
     /// Puts the server's newer record of a country in place of the one the
     /// cached list holds, and puts the list back otherwise as it was: the same
-    /// order, time and source. The cache's policy counts the list's time again
-    /// from then.
+    /// order, time and source, complete or not as it was. The cache's policy
+    /// counts the list's time again from then.
     ///
     /// Nothing changes when the cache holds no list, when the list does not
     /// have the country or already holds this record, or when a refresh
@@ -212,7 +227,11 @@ private extension StandardCountryRepository {
 
         var countries = cached.snapshot.countries
         countries[index] = country
-        let snapshot = CountrySnapshot(fetchedAt: cached.snapshot.fetchedAt, countries: countries)
+        let snapshot = CountrySnapshot(
+            fetchedAt: cached.snapshot.fetchedAt,
+            countries: countries,
+            isComplete: cached.snapshot.isComplete
+        )
         await cache.insert(CachedCountries(snapshot: snapshot, source: cached.source), forKey: Self.cacheKey)
         logger.log(.debug, "Put the fetched country in the cached list")
     }
@@ -226,6 +245,18 @@ private extension StandardCountryRepository {
     /// - Throws: ``CountriesError``, or `CancellationError` when the task was cancelled.
     func fetchCountriesPage(offset: Int) async throws -> CountriesPage {
         try await fetchPage(.fetchCountries(offset: offset))
+    }
+
+    /// Fails when the server says it has more and the page holds no country
+    /// that the pages before it did not: asking on would never end, and
+    /// stopping there would pass a part of the list off as the whole.
+    ///
+    /// - Throws: ``CountriesError`` with the reason `invalidResponse`.
+    func checkForNewCountries(in page: CountriesPage, at offset: Int, after fetchedCodes: Set<String>) throws {
+        guard page.hasMore, !page.countries.contains(where: { !fetchedCodes.contains($0.code) }) else { return }
+
+        logger.log(.debug, "The page at offset \(offset) brings no new country although the server has more")
+        throw CountriesError(reason: .invalidResponse, detail: "The page at offset \(offset) repeats earlier pages")
     }
 
     /// One page of a request that answers with countries.
@@ -251,13 +282,17 @@ private extension StandardCountryRepository {
 
             let inOrder = FetchDescriptor<CountryEntity>(sortBy: [SortDescriptor(\.sortIndex)])
             let countries = try context.fetch(inOrder).map { $0.toDomain() }
-            return CountrySnapshot(fetchedAt: stamp.fetchedAt, countries: countries)
+            return CountrySnapshot(
+                fetchedAt: stamp.fetchedAt,
+                countries: countries,
+                isComplete: stamp.isComplete ?? true
+            )
         }
     }
 
-    /// Makes the list in the database this one: its countries in its order, and
-    /// its time. A list that cannot be written is not saved; what was saved
-    /// before stays.
+    /// Makes the list in the database this one: its countries in its order, its
+    /// time, and whether it is complete. A list that cannot be written is not
+    /// saved; what was saved before stays.
     func write(_ snapshot: CountrySnapshot) async {
         _ = try? await database.write { context in
             var rows: [String: CountryEntity] = [:]
@@ -283,8 +318,9 @@ private extension StandardCountryRepository {
 
             if let stamp = try context.fetch(FetchDescriptor<CountryListStampEntity>()).first {
                 stamp.fetchedAt = snapshot.fetchedAt
+                stamp.isComplete = snapshot.isComplete
             } else {
-                context.insert(CountryListStampEntity(fetchedAt: snapshot.fetchedAt))
+                context.insert(CountryListStampEntity(fetchedAt: snapshot.fetchedAt, isComplete: snapshot.isComplete))
             }
         }
     }

@@ -25,6 +25,30 @@
         }
       }
     },
+    "bannerIncompleteMessage" : {
+      "comment" : "Message of the banner above a list that countries are missing from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing the ones loaded so far."
+          }
+        }
+      }
+    },
+    "bannerIncompleteTitle" : {
+      "comment" : "Title of the banner above the list when loading it stopped before every country had arrived.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t load all countries"
+          }
+        }
+      }
+    },
     "bannerOfflineMessage" : {
       "comment" : "Message of the offline banner.",
       "extractionState" : "manual",

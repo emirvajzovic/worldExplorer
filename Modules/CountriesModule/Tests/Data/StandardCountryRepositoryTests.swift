@@ -260,16 +260,31 @@ struct StandardCountryRepositoryTests {
 
         let snapshots = try await refresh(sut)
 
+        // Each page starts after the records that arrived before it.
         #expect(await network.requests == [
             .fetchCountries(offset: 0),
-            .fetchCountries(offset: 100),
-            .fetchCountries(offset: 200),
+            .fetchCountries(offset: 1),
+            .fetchCountries(offset: 2),
         ])
         #expect(snapshots.map(\.countries) == [
             [.afghanistan],
             [.afghanistan, .albania],
             [.afghanistan, .albania, .canada],
         ])
+    }
+
+    /// A record that cannot be used is one the server sent all the same.
+    @Test func aRecordThatCannotBeUsedCountsTowardsWhereTheNextPageStarts() async throws {
+        let network = ScriptedNetworkProvider(
+            .json(#"{"data":{"objects":[{"names":{"common":"No code"}},{"names":{"common":"Canada"},"codes":{"alpha_3":"CAN"}}],"meta":{"more":true}}}"#),
+            .page([.germany])
+        )
+        let sut = makeSUT(network)
+
+        let snapshots = try await refresh(sut)
+
+        #expect(await network.requests == [.fetchCountries(offset: 0), .fetchCountries(offset: 2)])
+        #expect(snapshots.last?.countries.map(\.code) == ["CAN", "DEU"])
     }
 
     @Test func refreshStopsAtAnEmptyPageEvenIfTheServerSaysMore() async throws {
@@ -413,6 +428,135 @@ struct StandardCountryRepositoryTests {
         #expect(await sut.cachedSnapshot() == CachedSnapshot(snapshot: saved, isValid: true))
     }
 
+    // MARK: - A server that repeats itself
+
+    /// Asking on would never end, and ending there would pass a part of the
+    /// list off as the whole.
+    @Test func aPageThatBringsNothingNewWhileTheServerSaysMoreFailsTheRefresh() async throws {
+        let network = ScriptedNetworkProvider(
+            .page([.afghanistan], more: true),
+            .page([.afghanistan], more: true),
+            .page([.canada])
+        )
+        let sut = makeSUT(network)
+
+        #expect(await refreshFailure(of: sut)?.reason == .invalidResponse)
+
+        #expect(await network.requests.count == 2)
+        #expect(await sut.cachedSnapshot()?.snapshot.countries == [.afghanistan])
+        #expect(await sut.cachedSnapshot()?.isValid == false)
+    }
+
+    @Test func aPageOfRecordsThatCannotBeUsedWhileTheServerSaysMoreFailsTheRefresh() async throws {
+        let network = ScriptedNetworkProvider(
+            .page([.afghanistan], more: true),
+            .json(#"{"data":{"objects":[{"names":{"common":"No code"}}],"meta":{"more":true}}}"#),
+            .page([.canada])
+        )
+        let sut = makeSUT(network)
+
+        #expect(await refreshFailure(of: sut)?.reason == .invalidResponse)
+        #expect(await network.requests.count == 2)
+    }
+
+    @Test func aRepeatedPageKeepsTheSavedCountriesAndTheValidList() async throws {
+        let network = ScriptedNetworkProvider(
+            .page([.canada, .france, .germany]),
+            .page([.canada], more: true),
+            .page([.canada], more: true)
+        )
+        let sut = makeSUT(network)
+        let saved = try #require(try await refresh(sut).last)
+
+        #expect(await refreshFailure(of: sut)?.reason == .invalidResponse)
+
+        #expect(await sut.cachedSnapshot() == CachedSnapshot(snapshot: saved, isValid: true))
+    }
+
+    /// Without more to come there is nothing to ask on for: the list ends.
+    @Test func aLastPageThatBringsNothingNewEndsTheRefresh() async throws {
+        let network = ScriptedNetworkProvider(.page([.afghanistan], more: true), .page([.afghanistan]))
+        let sut = makeSUT(network)
+
+        let snapshots = try await refresh(sut)
+
+        #expect(snapshots.last?.countries == [.afghanistan])
+        #expect(await sut.cachedSnapshot()?.isValid == true)
+    }
+
+    // MARK: - A list that is not complete
+
+    @Test func theListIsCompleteOnlyWithTheLastPage() async throws {
+        let network = ScriptedNetworkProvider(
+            .page([.afghanistan], more: true),
+            .page([.albania], more: true),
+            .page([.canada])
+        )
+        let sut = makeSUT(network)
+
+        let snapshots = try await refresh(sut)
+
+        #expect(snapshots.map(\.isComplete) == [false, false, true])
+    }
+
+    /// Its pages are merged into a list that already holds every country.
+    @Test func aCompleteListStaysCompleteWhileItIsRefreshed() async throws {
+        let network = ScriptedNetworkProvider(
+            .page([.afghanistan, .canada]),
+            .page([.afghanistan], more: true),
+            .page([.canada])
+        )
+        let sut = makeSUT(network)
+        _ = try await refresh(sut)
+
+        let snapshots = try await refresh(sut)
+
+        #expect(snapshots.map(\.isComplete) == [true, true])
+    }
+
+    @Test func aFirstRefreshThatStopsPartwayIsSavedAsNotComplete() async throws {
+        let database = CountriesDatabase.makeProvider(storage: .memory)
+        let sut = makeSUT(ScriptedNetworkProvider(.page([.afghanistan], more: true), .status(503)), database: database)
+
+        #expect(await refreshFailure(of: sut)?.reason == .server)
+
+        let relaunched = makeSUT(ScriptedNetworkProvider(), database: database)
+        #expect(await relaunched.cachedSnapshot()?.snapshot.countries == [.afghanistan])
+        #expect(await relaunched.cachedSnapshot()?.snapshot.isComplete == false)
+    }
+
+    @Test func aListThatIsNotCompleteBecomesCompleteWithTheLastPageOfALaterRefresh() async throws {
+        let database = CountriesDatabase.makeProvider(storage: .memory)
+        let network = ScriptedNetworkProvider(
+            .page([.afghanistan], more: true),
+            .status(503),
+            .page([.afghanistan], more: true),
+            .page([.canada])
+        )
+        let sut = makeSUT(network, database: database)
+        #expect(await refreshFailure(of: sut)?.reason == .server)
+
+        let snapshots = try await refresh(sut)
+
+        #expect(snapshots.map(\.isComplete) == [false, true])
+        let relaunched = makeSUT(ScriptedNetworkProvider(), database: database)
+        #expect(await relaunched.cachedSnapshot()?.snapshot.isComplete == true)
+    }
+
+    /// The list a device holds while offline says whether countries are missing from it.
+    @Test func aListThatIsNotCompleteStaysSoWhenACountryIsPutIntoIt() async throws {
+        let cache = StandardCache()
+        let network = ScriptedNetworkProvider(.page([.germany], more: true), .offline, .page([Self.renamedGermany]))
+        let sut = makeSUT(network, cache: cache)
+        #expect(await refreshFailure(of: sut)?.reason == .offline)
+
+        _ = try await sut.fetchCountry(code: "DEU")
+
+        let cached: CachedCountries? = await cache.value(forKey: StandardCountryRepository.cacheKey)
+        #expect(cached?.snapshot.countries == [Self.renamedGermany])
+        #expect(cached?.snapshot.isComplete == false)
+    }
+
     // MARK: - Search
 
     @Test func aSearchAsksTheNetworkForTheText() async throws {
@@ -430,8 +574,25 @@ struct StandardCountryRepositoryTests {
         #expect(try await sut.searchCountries(named: "a") == [.afghanistan, .canada])
         #expect(await network.requests == [
             .searchCountries(query: "a", offset: 0),
-            .searchCountries(query: "a", offset: 100),
+            .searchCountries(query: "a", offset: 1),
         ])
+    }
+
+    @Test func aSearchFailsWhenAPageBringsNothingNewWhileTheServerSaysMore() async {
+        let network = ScriptedNetworkProvider(
+            .page([.afghanistan], more: true),
+            .page([.afghanistan], more: true),
+            .page([.canada])
+        )
+        let sut = makeSUT(network)
+
+        do {
+            _ = try await sut.searchCountries(named: "a")
+            Issue.record("Expected the search to fail")
+        } catch {
+            #expect((error as? CountriesError)?.reason == .invalidResponse)
+        }
+        #expect(await network.requests.count == 2)
     }
 
     @Test func aSearchStopsAtAnEmptyPageEvenIfTheServerSaysMore() async throws {

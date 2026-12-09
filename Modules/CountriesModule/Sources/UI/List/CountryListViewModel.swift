@@ -42,6 +42,9 @@ final class CountryListViewModel: ViewModel {
     /// The list of countries, which the filter and the search are applied
     /// to. `nil` while there is none — it is loading, or could not be fetched.
     @ObservationIgnored private var countries: [Country]?
+    /// Countries are missing from the list on hand: the fetch that brought it
+    /// has not reached the server's last page.
+    @ObservationIgnored private var isListIncomplete = false
     @ObservationIgnored private var favoriteCodes: Set<String> = []
     /// Why the list on hand could not be refreshed.
     @ObservationIgnored private var refreshFailure: CountriesError?
@@ -153,12 +156,15 @@ final class CountryListViewModel: ViewModel {
         !isSearching || country.nameContains(searchText) || foundCodes.contains(country.code)
     }
 
-    /// Offline, the banner says so whatever is on screen. Otherwise it says
-    /// that the server could not be asked — for a newer list, or for the
-    /// text of a search — when that is the case and a list is on hand.
+    /// Offline, the banner says so whatever is on screen. Otherwise, with a
+    /// list on hand, it says that countries are missing when the fetch of the
+    /// list stopped before its last page, and else that the server could not
+    /// be asked — for a newer list, or for the text of a search.
     private func updateBanner() {
         if isOffline {
             state.banner = .offline
+        } else if countries != nil, isListIncomplete, let refreshFailure, refreshFailure.reason != .offline {
+            state.banner = .incompleteList
         } else if countries != nil, let failure = refreshFailure ?? searchFailure {
             state.banner = .init(failure: failure)
         } else {
@@ -194,11 +200,11 @@ final class CountryListViewModel: ViewModel {
                 switch update {
                 case let .saved(snapshot):
                     logger.log(.debug, "Showing \(snapshot.countries.count) saved countries")
-                    updateCountries(snapshot.countries)
+                    updateCountries(snapshot)
                 case let .fresh(snapshot):
                     logger.log(.debug, "Showing \(snapshot.countries.count) countries from the server")
                     refreshFailure = nil
-                    updateCountries(snapshot.countries)
+                    updateCountries(snapshot)
                 case let .refreshFailed(error):
                     logger.log(.debug, "The list could not be refreshed: \(error.reason)")
                     updateRefreshFailure(error)
@@ -225,8 +231,9 @@ final class CountryListViewModel: ViewModel {
         }
     }
 
-    private func updateCountries(_ countries: [Country]) {
-        self.countries = countries
+    private func updateCountries(_ snapshot: CountrySnapshot) {
+        countries = snapshot.countries
+        isListIncomplete = !snapshot.isComplete
 
         updateContent()
         updateBanner()
@@ -422,6 +429,16 @@ private extension CountryListViewState.Banner {
             icon: .offline,
             title: String(localized: .bannerOfflineTitle),
             message: String(localized: .bannerOfflineMessage)
+        )
+    }
+
+    /// Countries are missing from the list: its fetch stopped before the
+    /// server's last page.
+    static var incompleteList: Self {
+        .init(
+            icon: .info,
+            title: String(localized: .bannerIncompleteTitle),
+            message: String(localized: .bannerIncompleteMessage)
         )
     }
 

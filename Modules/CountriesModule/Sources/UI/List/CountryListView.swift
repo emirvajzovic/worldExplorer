@@ -325,4 +325,8 @@ private func listPreview(_ state: CountryListViewState) -> some View {
 #Preview("Offline, saved list") {
     listPreview(.previewOfflineSaved)
 }
+
+#Preview("Incomplete list") {
+    listPreview(.previewIncomplete)
+}
 #endif

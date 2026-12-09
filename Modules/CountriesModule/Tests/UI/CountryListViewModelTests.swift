@@ -102,6 +102,33 @@ struct CountryListViewModelTests {
         #expect(sut.state.banner == .offline)
     }
 
+    @Test func aFailureAfterTheFirstPageThatIsNotAboutTheConnectionSaysThatCountriesAreMissing() async {
+        let repository = StubCountryRepository()
+        await repository.setRefreshPages([[.germany]], thenFailing: .server)
+        TestDependencies.register(repository: repository)
+        let sut = CountryListViewModel()
+
+        await sut.load()
+
+        #expect(sut.state.names == ["Germany"])
+        #expect(sut.state.banner == .incompleteList)
+    }
+
+    @Test func aLaterLoadThatReachesTheLastPageRemovesTheBanner() async {
+        let repository = StubCountryRepository()
+        await repository.setRefreshPages([[.germany]], thenFailing: .server)
+        TestDependencies.register(repository: repository)
+        let sut = CountryListViewModel()
+        await sut.load()
+        #expect(sut.state.banner == .incompleteList)
+
+        await repository.setRefresh(.success([.germany, .france]))
+        await sut.load()
+
+        #expect(sut.state.names == ["France", "Germany"])
+        #expect(sut.state.banner == nil)
+    }
+
     // MARK: - Failure
 
     @Test func aFailureWithNothingSavedIsShownInsteadOfTheList() async {
@@ -515,6 +542,22 @@ struct CountryListViewModelTests {
 
         #expect(await eventually { sut.state.banner == .offline })
         #expect(await eventually { sut.state.content == .message(.failure(.offline)) })
+    }
+
+    /// Offline comes first, also over a list that countries are missing from.
+    @Test func theBannerSaysOfflineOverAListThatIsNotComplete() async {
+        let repository = StubCountryRepository()
+        let connectivity = StubConnectivityMonitor()
+        await repository.setRefreshPages([[.germany]], thenFailing: .server)
+        TestDependencies.register(repository: repository, connectivity: connectivity)
+        let sut = CountryListViewModel()
+        sut.trigger(.onAppear)
+        #expect(await eventually { sut.state.banner == .incompleteList })
+
+        connectivity.send(false)
+
+        #expect(await eventually { sut.state.banner == .offline })
+        #expect(sut.state.names == ["Germany"])
     }
 
     @Test func theBannerStaysDuringASearch() async {

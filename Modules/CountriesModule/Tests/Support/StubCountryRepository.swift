@@ -116,6 +116,10 @@ public actor StubCountryRepository: CountryRepository {
             throw CountriesError(reason: .invalidResponse, detail: "StubCountryRepository: no refresh answer was set")
         }
 
+        // As the real repository has it: a list that was complete stays so
+        // while it is refreshed; otherwise only the last page of a refresh
+        // that does not fail makes it complete.
+        let wasComplete = cached?.isComplete ?? false
         var countries: [Country] = []
         for (index, page) in refresh.pages.enumerated() {
             if let gate = pageGates[index] {
@@ -124,7 +128,12 @@ public actor StubCountryRepository: CountryRepository {
             try Task.checkCancellation()
 
             countries += page
-            let snapshot = CountrySnapshot(fetchedAt: Self.refreshDate, countries: countries)
+            let isLast = index == refresh.pages.count - 1 && refresh.failure == nil
+            let snapshot = CountrySnapshot(
+                fetchedAt: Self.refreshDate,
+                countries: countries,
+                isComplete: wasComplete || isLast
+            )
             cached = snapshot
             continuation.yield(snapshot)
         }

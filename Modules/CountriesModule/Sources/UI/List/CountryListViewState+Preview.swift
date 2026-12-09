@@ -29,6 +29,15 @@
             actionTitle: nil
         )))
 
+        static let previewIncomplete = preview(
+            banner: Banner(
+                icon: .info,
+                title: String(localized: .bannerIncompleteTitle),
+                message: String(localized: .bannerIncompleteMessage)
+            ),
+            content: countries(previewSections)
+        )
+
         static let previewOfflineSaved = preview(
             banner: Banner(
                 icon: .offline,
