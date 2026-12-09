@@ -1,0 +1,20 @@
+// Build settings shared by every target of the project.
+// A target's own xcconfig (App.xcconfig) and its settings in the project file
+// override these.
+
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+SWIFT_VERSION = 6.0
+SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+
+// Values that differ from one machine to the next. Empty here; the environment
+// file sets them.
+// The signing team. Not needed for the simulator.
+DEVELOPMENT_TEAM =
+// The REST Countries API key. Empty means demo mode (one sample country).
+REST_COUNTRIES_API_KEY =
+
+// Local environment file at the repository root: not committed, optional.
+// Its template is .env.example. See README, "API key".
+#include? "../.env"

@@ -1,0 +1,6 @@
+// Build settings of the app target. The shared ones, the signing team and the
+// API key come from Project.xcconfig and the environment file it includes.
+// Values reach the running app through Config/Info.plist.
+
+PRODUCT_BUNDLE_IDENTIFIER = ba.codable.explorer
+STRING_CATALOG_GENERATE_SYMBOLS = YES

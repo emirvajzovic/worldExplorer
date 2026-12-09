@@ -6,14 +6,17 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		2DA1030030C7B4A1005903C1 /* Cache in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020030C7B4A1005903C1 /* Cache */; };
+		2DA1030230C7B4A1005903C1 /* DI in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020230C7B4A1005903C1 /* DI */; };
+		2DA1030330C7B4A1005903C1 /* Logger in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020330C7B4A1005903C1 /* Logger */; };
+		2DA1030430C7B4A1005903C1 /* MVVM in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020430C7B4A1005903C1 /* MVVM */; };
+		2DA1030630C7B4A1005903C1 /* RemoteImage in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020630C7B4A1005903C1 /* RemoteImage */; };
+		2DA1030B30C7B4A1005903C1 /* CountriesDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020B30C7B4A1005903C1 /* CountriesDomain */; };
+		2DA1030D30C7B4A1005903C1 /* AppComposition in Frameworks */ = {isa = PBXBuildFile; productRef = 2DA1020D30C7B4A1005903C1 /* AppComposition */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
-		2D891D0230C6B6F3005903C1 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 2D891CE730C6B6F2005903C1 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 2D891CEE30C6B6F2005903C1;
-			remoteInfo = worldExplorer;
-		};
 		2D891D0C30C6B6F3005903C1 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 2D891CE730C6B6F2005903C1 /* Project object */;
@@ -25,19 +28,16 @@
 
 /* Begin PBXFileReference section */
 		2D891CEF30C6B6F2005903C1 /* worldExplorer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = worldExplorer.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		2D891D0130C6B6F3005903C1 /* worldExplorerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = worldExplorerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D891D0B30C6B6F3005903C1 /* worldExplorerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = worldExplorerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		2DA1040130C7B4A1005903C1 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
+		2DA1040430C7B4A1005903C1 /* Project.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Project.xcconfig; sourceTree = "<group>"; };
+		2DA1040230C7B4A1005903C1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		2D891CF130C6B6F2005903C1 /* worldExplorer */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = worldExplorer;
-			sourceTree = "<group>";
-		};
-		2D891D0430C6B6F3005903C1 /* worldExplorerTests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = worldExplorerTests;
 			sourceTree = "<group>";
 		};
 		2D891D0E30C6B6F3005903C1 /* worldExplorerUITests */ = {
@@ -51,11 +51,13 @@
 		2D891CEC30C6B6F2005903C1 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
-			);
-		};
-		2D891CFE30C6B6F3005903C1 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			files = (
+				2DA1030030C7B4A1005903C1 /* Cache in Frameworks */,
+				2DA1030230C7B4A1005903C1 /* DI in Frameworks */,
+				2DA1030330C7B4A1005903C1 /* Logger in Frameworks */,
+				2DA1030430C7B4A1005903C1 /* MVVM in Frameworks */,
+				2DA1030630C7B4A1005903C1 /* RemoteImage in Frameworks */,
+				2DA1030B30C7B4A1005903C1 /* CountriesDomain in Frameworks */,
+				2DA1030D30C7B4A1005903C1 /* AppComposition in Frameworks */,
 			);
 		};
 		2D891D0830C6B6F3005903C1 /* Frameworks */ = {
@@ -69,8 +71,8 @@
 		2D891CE630C6B6F2005903C1 = {
 			isa = PBXGroup;
 			children = (
+				2DA1040330C7B4A1005903C1 /* Config */,
 				2D891CF130C6B6F2005903C1 /* worldExplorer */,
-				2D891D0430C6B6F3005903C1 /* worldExplorerTests */,
 				2D891D0E30C6B6F3005903C1 /* worldExplorerUITests */,
 				2D891CF030C6B6F2005903C1 /* Products */,
 			);
@@ -80,10 +82,19 @@
 			isa = PBXGroup;
 			children = (
 				2D891CEF30C6B6F2005903C1 /* worldExplorer.app */,
-				2D891D0130C6B6F3005903C1 /* worldExplorerTests.xctest */,
 				2D891D0B30C6B6F3005903C1 /* worldExplorerUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		2DA1040330C7B4A1005903C1 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				2DA1040130C7B4A1005903C1 /* App.xcconfig */,
+				2DA1040230C7B4A1005903C1 /* Info.plist */,
+				2DA1040430C7B4A1005903C1 /* Project.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -103,30 +114,18 @@
 				2D891CF130C6B6F2005903C1 /* worldExplorer */,
 			);
 			name = worldExplorer;
+			packageProductDependencies = (
+				2DA1020030C7B4A1005903C1 /* Cache */,
+				2DA1020230C7B4A1005903C1 /* DI */,
+				2DA1020330C7B4A1005903C1 /* Logger */,
+				2DA1020430C7B4A1005903C1 /* MVVM */,
+				2DA1020630C7B4A1005903C1 /* RemoteImage */,
+				2DA1020B30C7B4A1005903C1 /* CountriesDomain */,
+				2DA1020D30C7B4A1005903C1 /* AppComposition */,
+			);
 			productName = worldExplorer;
 			productReference = 2D891CEF30C6B6F2005903C1 /* worldExplorer.app */;
 			productType = "com.apple.product-type.application";
-		};
-		2D891D0030C6B6F3005903C1 /* worldExplorerTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 2D891D1630C6B6F3005903C1 /* Build configuration list for PBXNativeTarget "worldExplorerTests" */;
-			buildPhases = (
-				2D891CFD30C6B6F3005903C1 /* Sources */,
-				2D891CFE30C6B6F3005903C1 /* Frameworks */,
-				2D891CFF30C6B6F3005903C1 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				2D891D0330C6B6F3005903C1 /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				2D891D0430C6B6F3005903C1 /* worldExplorerTests */,
-			);
-			name = worldExplorerTests;
-			productName = worldExplorerTests;
-			productReference = 2D891D0130C6B6F3005903C1 /* worldExplorerTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
 		};
 		2D891D0A30C6B6F3005903C1 /* worldExplorerUITests */ = {
 			isa = PBXNativeTarget;
@@ -162,10 +161,6 @@
 					2D891CEE30C6B6F2005903C1 = {
 						CreatedOnToolsVersion = 27.1;
 					};
-					2D891D0030C6B6F3005903C1 = {
-						CreatedOnToolsVersion = 27.1;
-						TestTargetID = 2D891CEE30C6B6F2005903C1;
-					};
 					2D891D0A30C6B6F3005903C1 = {
 						CreatedOnToolsVersion = 27.1;
 						TestTargetID = 2D891CEE30C6B6F2005903C1;
@@ -181,13 +176,24 @@
 			);
 			mainGroup = 2D891CE630C6B6F2005903C1;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				2DA1010030C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/Cache" */,
+				2DA1010130C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/Coordinator" */,
+				2DA1010230C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/DI" */,
+				2DA1010330C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/Logger" */,
+				2DA1010430C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/MVVM" */,
+				2DA1010530C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/Networking" */,
+				2DA1010630C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/RemoteImage" */,
+				2DA1010730C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/StyleGuide" */,
+				2DA1010A30C7B4A1005903C1 /* XCLocalSwiftPackageReference "Modules/CountriesModule" */,
+				2DA1010B30C7B4A1005903C1 /* XCLocalSwiftPackageReference "Modules/AppComposition" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 2D891CF030C6B6F2005903C1 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				2D891CEE30C6B6F2005903C1 /* worldExplorer */,
-				2D891D0030C6B6F3005903C1 /* worldExplorerTests */,
 				2D891D0A30C6B6F3005903C1 /* worldExplorerUITests */,
 			);
 		};
@@ -195,11 +201,6 @@
 
 /* Begin PBXResourcesBuildPhase section */
 		2D891CED30C6B6F2005903C1 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			files = (
-			);
-		};
-		2D891CFF30C6B6F3005903C1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -217,11 +218,6 @@
 			files = (
 			);
 		};
-		2D891CFD30C6B6F3005903C1 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			files = (
-			);
-		};
 		2D891D0730C6B6F3005903C1 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
@@ -230,11 +226,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		2D891D0330C6B6F3005903C1 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 2D891CEE30C6B6F2005903C1 /* worldExplorer */;
-			targetProxy = 2D891D0230C6B6F3005903C1 /* PBXContainerItemProxy */;
-		};
 		2D891D0D30C6B6F3005903C1 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 2D891CEE30C6B6F2005903C1 /* worldExplorer */;
@@ -245,6 +236,7 @@
 /* Begin XCBuildConfiguration section */
 		2D891D1130C6B6F3005903C1 /* Debug configuration for PBXProject "worldExplorer" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2DA1040430C7B4A1005903C1 /* Project.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -278,7 +270,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = UVPP8S6DG3;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -296,7 +287,6 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -309,6 +299,7 @@
 		};
 		2D891D1230C6B6F3005903C1 /* Release configuration for PBXProject "worldExplorer" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2DA1040430C7B4A1005903C1 /* Project.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -342,7 +333,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = UVPP8S6DG3;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -354,7 +344,6 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -366,109 +355,51 @@
 		};
 		2D891D1430C6B6F3005903C1 /* Debug configuration for PBXNativeTarget "worldExplorer" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2DA1040130C7B4A1005903C1 /* App.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = UVPP8S6DG3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = ba.codable.worldExplorer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
 		2D891D1530C6B6F3005903C1 /* Release configuration for PBXNativeTarget "worldExplorer" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2DA1040130C7B4A1005903C1 /* App.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = UVPP8S6DG3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = ba.codable.worldExplorer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-		2D891D1730C6B6F3005903C1 /* Debug configuration for PBXNativeTarget "worldExplorerTests" */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = UVPP8S6DG3;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = ba.codable.worldExplorerTests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/worldExplorer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/worldExplorer";
-			};
-			name = Debug;
-		};
-		2D891D1830C6B6F3005903C1 /* Release configuration for PBXNativeTarget "worldExplorerTests" */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = UVPP8S6DG3;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = ba.codable.worldExplorerTests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/worldExplorer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/worldExplorer";
 			};
 			name = Release;
 		};
@@ -476,17 +407,12 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = UVPP8S6DG3;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ba.codable.worldExplorerUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = worldExplorer;
 			};
@@ -496,17 +422,12 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = UVPP8S6DG3;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ba.codable.worldExplorerUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = worldExplorer;
 			};
@@ -531,14 +452,6 @@
 			);
 			defaultConfigurationName = Release;
 		};
-		2D891D1630C6B6F3005903C1 /* Build configuration list for PBXNativeTarget "worldExplorerTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				2D891D1730C6B6F3005903C1 /* Debug configuration for PBXNativeTarget "worldExplorerTests" */,
-				2D891D1830C6B6F3005903C1 /* Release configuration for PBXNativeTarget "worldExplorerTests" */,
-			);
-			defaultConfigurationName = Release;
-		};
 		2D891D1930C6B6F3005903C1 /* Build configuration list for PBXNativeTarget "worldExplorerUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -548,6 +461,80 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		2DA1010030C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/Cache" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Cache;
+		};
+		2DA1010130C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/Coordinator" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Coordinator;
+		};
+		2DA1010230C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/DI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/DI;
+		};
+		2DA1010330C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/Logger" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Logger;
+		};
+		2DA1010430C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/MVVM" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MVVM;
+		};
+		2DA1010530C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/Networking" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Networking;
+		};
+		2DA1010630C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/RemoteImage" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/RemoteImage;
+		};
+		2DA1010730C7B4A1005903C1 /* XCLocalSwiftPackageReference "Packages/StyleGuide" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/StyleGuide;
+		};
+		2DA1010A30C7B4A1005903C1 /* XCLocalSwiftPackageReference "Modules/CountriesModule" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Modules/CountriesModule;
+		};
+		2DA1010B30C7B4A1005903C1 /* XCLocalSwiftPackageReference "Modules/AppComposition" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Modules/AppComposition;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2DA1020030C7B4A1005903C1 /* Cache */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Cache;
+		};
+		2DA1020230C7B4A1005903C1 /* DI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DI;
+		};
+		2DA1020330C7B4A1005903C1 /* Logger */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Logger;
+		};
+		2DA1020430C7B4A1005903C1 /* MVVM */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MVVM;
+		};
+		2DA1020630C7B4A1005903C1 /* RemoteImage */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RemoteImage;
+		};
+		2DA1020B30C7B4A1005903C1 /* CountriesDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CountriesDomain;
+		};
+		2DA1020D30C7B4A1005903C1 /* AppComposition */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AppComposition;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 2D891CE730C6B6F2005903C1 /* Project object */;
 	validationLevel = 1;
